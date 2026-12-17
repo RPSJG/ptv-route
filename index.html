@@ -37,7 +37,7 @@ select{font:inherit;padding:7px 10px;border-radius:10px;border:1px solid var(--b
 .hint{color:var(--mut);font-size:.88rem;margin:12px 0 0}
 .blok{display:flex;align-items:center;gap:12px;padding:14px 0;border-top:1px solid var(--bd)}
 .blok:first-child{border-top:0;padding-top:4px}
-.nr{width:38px;height:38px;border-radius:50%;background:var(--soft);color:var(--ac);display:grid;place-items:center;font-weight:700;flex:none}
+.nr{border:0;font:inherit;cursor:pointer;width:38px;height:38px;border-radius:50%;background:var(--soft);color:var(--ac);display:grid;place-items:center;font-weight:700;flex:none}
 .blok.klaar .nr{background:var(--okbg);color:var(--ok)}
 .tx{flex:1;min-width:0}
 .tx b{display:block}
@@ -260,13 +260,18 @@ function bouwLinks(stops,blok){
     var box=$('blokken');box.innerHTML='';
     bl.forEach(function(b,i){
       var row=document.createElement('div');row.className='blok'+(klaar[i]?' klaar':'');
-      var nr=document.createElement('div');nr.className='nr';nr.textContent=klaar[i]?'\u2713':(i+1);
+      var nr=document.createElement('button');nr.className='nr';nr.type='button';nr.textContent=klaar[i]?'\u2713':(i+1);nr.title='Tik om als geopend/ongeopend te markeren';nr.setAttribute('aria-label','Blok '+(i+1)+' markeren als geopend of ongeopend');
       var tx=document.createElement('div');tx.className='tx';
       var t=document.createElement('b');t.textContent='Blok '+(i+1)+' \u00b7 '+b.deel.length+' stops';
       var sm=document.createElement('small');sm.textContent=kort(b.deel[0])+' \u2192 '+kort(b.deel[b.deel.length-1]);
       tx.appendChild(t);tx.appendChild(sm);
       var a=document.createElement('a');a.className='btn';a.target='_blank';a.rel='noopener';a.href=b.url;
       a.textContent=klaar[i]?'Opnieuw openen':'Open in Maps';
+      nr.addEventListener('click',function(){
+        if(klaar[i]){delete klaar[i];row.classList.remove('klaar');nr.textContent=(i+1);a.textContent='Open in Maps';}
+        else{klaar[i]=true;row.classList.add('klaar');nr.textContent='\u2713';a.textContent='Opnieuw openen';}
+        if(cur){cur.klaar=klaar;cur.size=size;opslaan();}
+      });
       a.addEventListener('click',function(){klaar[i]=true;row.classList.add('klaar');nr.textContent='\u2713';a.textContent='Opnieuw openen';if(cur){cur.klaar=klaar;cur.size=size;opslaan();}});
       row.appendChild(nr);row.appendChild(tx);row.appendChild(a);box.appendChild(row);
     });
