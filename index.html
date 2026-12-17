@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PTV-route naar Google Maps</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1a73e8">
+<link rel="icon" href="icon-192.png">
+<meta name="claude:search" content="Hulpmiddel dat een PTV Map&Guide routelijst (PDF) inleest en opsplitst in Google Maps-links van maximaal 10 punten. Je sleept de PDF in de pagina en krijgt klikbare routeblokken. Eenvoudige, lichte pagina; ook bekend als routesplitter of multi-stop route tool.">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--tx:#1b1f24;--mut:#5f6b7a;--ac:#1a73e8;--bd:#dde1e7;--ok:#137333}
+@media(prefers-color-scheme:dark){:root{--bg:#14171b;--card:#1d2127;--tx:#e8eaed;--mut:#9aa5b1;--ac:#8ab4f8;--bd:#333a43;--ok:#81c995}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,sans-serif}
+main{max-width:720px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:1.4rem;margin:0 0 4px}
+p.sub{margin:0 0 18px;color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px;margin-bottom:14px}
+#drop{border:2px dashed var(--bd);text-align:center;padding:28px 12px;cursor:pointer}
+#drop.over{border-color:var(--ac)}
+#drop b{display:block;font-size:1.05rem}
+#drop span{color:var(--mut);font-size:.9rem}
+label{font-size:.9rem;color:var(--mut)}
+select{font:inherit;padding:6px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--tx)}
+.blok{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-top:1px solid var(--bd)}
+.blok:first-of-type{border-top:0}
+.blok small{color:var(--mut);display:block}
+a.btn,button{font:inherit;background:var(--ac);color:#fff;border:0;border-radius:8px;padding:9px 14px;text-decoration:none;cursor:pointer;white-space:nowrap}
+@media(prefers-color-scheme:dark){a.btn,button{color:#0b1220}}
+button.sec{background:transparent;color:var(--ac);border:1px solid var(--ac)}
+details{margin-top:8px}
+ol{padding-left:22px;margin:8px 0}
+#msg{color:#b3261e;margin:8px 0}
+#ok{color:var(--ok);font-weight:600}
+.hide{display:none}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<h1>PTV-route naar Google Maps</h1>
+<p class="sub">Zet een routelijst uit PTV Map&amp;Guide (PDF) om in links voor Google Maps. De PDF blijft op je eigen toestel: er wordt niets verstuurd.</p>
+
+<div class="card" id="drop" tabindex="0" role="button">
+  <b>Kies of sleep hier je PDF</b>
+  <span>De routelijst uit PTV Map&amp;Guide</span>
+  <input type="file" id="file" accept="application/pdf,.pdf" class="hide">
+</div>
+
+<div id="msg"></div>
+
+<div id="result" class="hide">
+  <div class="card">
+    <p id="ok"></p>
+    <label for="size">Stops per link:</label>
+    <select id="size">
+      <option value="9" selected>9 stops</option>
+      <option value="8">8</option>
+      <option value="7">7</option>
+      <option value="6">6</option>
+    </select>
+    <p style="color:var(--mut);font-size:.9rem;margin:10px 0 0">Elke link start vanaf je huidige locatie. Rijd de blokken na elkaar af: open blok 2 pas als je klaar bent met blok 1.</p>
+  </div>
+  <div class="card" id="blokken"></div>
+  <div class="card">
+    <button class="sec" id="copy">Kopieer alle links</button>
+    <details><summary>Alle gevonden adressen controleren</summary><ol id="stops"></ol></details>
+  </div>
+</div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0)navigator.serviceWorker.register('sw.js').catch(function(){});
+</script>
+<script>
+// ---- parser (begin) ----
+// pages: [{items:[{str,x,y}]}] -> lijst adressen
+function extractStops(pages){
+  var descX=null,richX=null,lines=[];
+  pages.forEach(function(p){
+    p.items.forEach(function(i){
+      if(/Beschrijving/.test(i.str)&&descX===null)descX=i.x;
+      if(/^Richting/.test(i.str)&&richX===null)richX=i.x;
+    });
+  });
+  if(descX===null||richX===null)throw new Error('Dit lijkt geen PTV-routelijst: kolommen niet gevonden.');
+  pages.forEach(function(p){
+    var rows={};
+    p.items.forEach(function(i){
+      if(!i.str.trim())return;
+      if(i.x<descX-20||i.x>=richX-3)return;
+      var k=Math.round(i.y/2);
+      (rows[k]=rows[k]||[]).push(i);
+    });
+    Object.keys(rows).map(Number).sort(function(a,b){return b-a}).forEach(function(k){
+      var t=rows[k].sort(function(a,b){return a.x-b.x}).map(function(i){return i.str}).join(' ').replace(/\s+/g,' ').trim();
+      if(/Beschrijving/.test(t))return;
+      lines.push(t);
+    });
+  });
+  var stops=[],cur=null;
+  lines.forEach(function(t){
+    if(/^B\s+\d{4}\b/.test(t)){cur=t;stops.push(cur.replace(/^B\s+/,''));}
+    else if(cur!==null&&stops.length){stops[stops.length-1]+=' '+t;}
+  });
+  return stops.map(function(s){
+    s=s.replace(/-\s+/g,'-').replace(/\s+/g,' ').trim();
+    var m=s.match(/^(\d{4})\s+([^,]+?)\s*,\s*(.+)$/);
+    if(!m)return s+', België';
+    var plaats=m[2].split('/')[0].trim();
+    return m[3].trim()+', '+m[1]+' '+plaats+', België';
+  });
+}
+function bouwLinks(stops,blok){
+  // Geen vertrekpunt in de link: Google Maps start dan vanaf je huidige locatie.
+  var out=[];
+  for(var i=0;i<stops.length;i+=blok){
+    var deel=stops.slice(i,i+blok);
+    var u='https://www.google.com/maps/dir/?api=1&travelmode=driving&destination='+encodeURIComponent(deel[deel.length-1]);
+    if(deel.length>1)u+='&waypoints='+deel.slice(0,-1).map(encodeURIComponent).join('%7C');
+    out.push({deel:deel,url:u});
+  }
+  return out;
+}
+// ---- parser (einde) ----
+
+(function(){
+  if(typeof document==='undefined')return;
+  var $=function(id){return document.getElementById(id)};
+  var stops=[];
+  if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+  function fout(t){$('msg').textContent=t;$('result').classList.add('hide');}
+
+  async function lees(file){
+    $('msg').textContent='';
+    if(!window.pdfjsLib){fout('De PDF-lezer kon niet laden. Controleer je internetverbinding en probeer opnieuw.');return;}
+    try{
+      var buf=await file.arrayBuffer();
+      var pdf=await pdfjsLib.getDocument({data:buf}).promise;
+      var pages=[];
+      for(var n=1;n<=pdf.numPages;n++){
+        var tc=await (await pdf.getPage(n)).getTextContent();
+        pages.push({items:tc.items.map(function(i){return{str:i.str,x:i.transform[4],y:i.transform[5]}})});
+      }
+      stops=extractStops(pages);
+      if(stops.length<2){fout('Geen adressen gevonden in deze PDF.');return;}
+      toon();
+    }catch(e){fout('Lezen mislukt: '+(e&&e.message?e.message:e));}
+  }
+
+  function toon(){
+    var size=parseInt($('size').value,10);
+    var bl=bouwLinks(stops,size);
+    $('ok').textContent=stops.length+' adressen gevonden, '+bl.length+' links';
+    var h='';
+    bl.forEach(function(b,i){
+      var a=b.deel[0].split(',')[0],z=b.deel[b.deel.length-1].split(',')[0];
+      h+='<div class="blok"><div><b>Blok '+(i+1)+'</b> ('+b.deel.length+' stops)<small></small></div>'+
+         '<a class="btn" target="_blank" rel="noopener" href="">Open in Google Maps</a></div>';
+    });
+    $('blokken').innerHTML=h;
+    var rows=$('blokken').querySelectorAll('.blok');
+    bl.forEach(function(b,i){
+      rows[i].querySelector('small').textContent=b.deel[0].split(',')[0]+' → '+b.deel[b.deel.length-1].split(',')[0];
+      rows[i].querySelector('a').href=b.url;
+    });
+    $('stops').innerHTML='';
+    stops.forEach(function(s){var li=document.createElement('li');li.textContent=s;$('stops').appendChild(li);});
+    $('result').classList.remove('hide');
+    window._links=bl.map(function(b){return b.url});
+  }
+
+  $('drop').addEventListener('click',function(){$('file').click()});
+  $('drop').addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' ')$('file').click()});
+  $('file').addEventListener('change',function(){if(this.files[0])lees(this.files[0])});
+  ['dragover','dragenter'].forEach(function(ev){$('drop').addEventListener(ev,function(e){e.preventDefault();$('drop').classList.add('over')})});
+  ['dragleave','drop'].forEach(function(ev){$('drop').addEventListener(ev,function(e){e.preventDefault();$('drop').classList.remove('over')})});
+  $('drop').addEventListener('drop',function(e){var f=e.dataTransfer.files[0];if(f)lees(f)});
+  $('size').addEventListener('change',function(){if(stops.length)toon()});
+  $('copy').addEventListener('click',function(){
+    var t=(window._links||[]).map(function(u,i){return'Blok '+(i+1)+': '+u}).join('\n\n');
+    try{navigator.clipboard.writeText(t).then(function(){$('copy').textContent='Gekopieerd'},function(){$('copy').textContent='Kopiëren mislukt'});}
+    catch(e){$('copy').textContent='Kopiëren mislukt';}
+  });
+})();
+</script>
+</body>
+</html>
