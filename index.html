@@ -147,7 +147,7 @@ footer{text-align:center;color:var(--mut);font-size:.74rem;margin-top:4px}
 <script>
 if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0)navigator.serviceWorker.register('sw.js').catch(function(){});
 </script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="vendor/pdf.min.js"></script>
 <script>
 // ---- parser (begin) ----
 // pages: [{items:[{str,x,y}]}] -> lijst adressen
@@ -209,8 +209,16 @@ function bouwLinks(stops,blok){
   var KEY='ptv-routes-v1',WEEK=7*24*3600*1000;
   var CHEV='<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
   var PIJL='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 21 3l-8 18-2-8-8-2z"/></svg>';
+  var wl=null;
+  function houdWakker(){
+    try{
+      if(!('wakeLock' in navigator)||wl||document.visibilityState!=='visible'||$('result').classList.contains('hide'))return;
+      navigator.wakeLock.request('screen').then(function(l){wl=l;l.addEventListener('release',function(){wl=null})}).catch(function(){});
+    }catch(e){}
+  }
+  document.addEventListener('visibilitychange',houdWakker);
   function trilling(){try{navigator.vibrate&&navigator.vibrate(18)}catch(e){}}
-  if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc='vendor/pdf.worker.min.js';
 
   function laad(){
     try{var a=JSON.parse(localStorage.getItem(KEY)||'[]'),nu=Date.now();
@@ -390,6 +398,7 @@ function bouwLinks(stops,blok){
 
     window._links=bl.map(function(b){return b.url});
     $('result').classList.remove('hide');
+    houdWakker();
   }
 
   $('drop').addEventListener('click',function(){$('file').click()});
