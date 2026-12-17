@@ -1,5 +1,5 @@
 {
- "name": "PTV-route naar Google Maps",
+ "name": "PTV-route",
  "short_name": "PTV-route",
  "start_url": "./index.html",
  "scope": "./",
