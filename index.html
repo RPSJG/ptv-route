@@ -152,14 +152,18 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0)navigator
 // ---- parser (begin) ----
 // pages: [{items:[{str,x,y}]}] -> lijst adressen
 function extractStops(pages){
-  var descX=null,richX=null,lines=[];
+  var descX=null,richX=null,landX=null,lines=[],verwacht=0;
   pages.forEach(function(p){
     p.items.forEach(function(i){
       if(/Beschrijving/.test(i.str)&&descX===null)descX=i.x;
       if(/^Richting/.test(i.str)&&richX===null)richX=i.x;
+      if(/^Land$/.test(i.str.trim())&&landX===null)landX=i.x;
     });
   });
   if(descX===null||richX===null)throw new Error('Dit lijkt geen PTV-routelijst: kolommen niet gevonden.');
+  if(landX!==null)pages.forEach(function(p){
+    p.items.forEach(function(i){if(/^\d+$/.test(i.str.trim())&&i.x<landX-3)verwacht++;});
+  });
   pages.forEach(function(p){
     var rows={};
     p.items.forEach(function(i){
@@ -179,13 +183,15 @@ function extractStops(pages){
     if(/^B\s+\d{4}\b/.test(t)){cur=t;stops.push(cur.replace(/^B\s+/,''));}
     else if(cur!==null&&stops.length){stops[stops.length-1]+=' '+t;}
   });
-  return stops.map(function(s){
+  var res=stops.map(function(s){
     s=s.replace(/-\s+/g,'-').replace(/\s+/g,' ').trim();
     var m=s.match(/^(\d{4})\s+([^,]+?)\s*,\s*(.+)$/);
     if(!m)return s+', België';
     var plaats=m[2].split('/')[0].trim();
     return m[3].trim()+', '+m[1]+' '+plaats+', België';
   });
+  res.verwacht=verwacht;
+  return res;
 }
 function bouwLinks(stops,blok){
   // Geen vertrekpunt in de link: Google Maps start dan vanaf je huidige locatie.
@@ -287,6 +293,7 @@ function bouwLinks(stops,blok){
       var s=extractStops(pages);
       if(s.length<2){fout('Geen adressen gevonden in deze PDF.');return;}
       nieuweRoute(file.name.replace(/\.pdf$/i,''),s);
+      if(s.verwacht&&s.verwacht!==s.length)$('msg').textContent='Let op: de PDF telt '+s.verwacht+' rijen, maar ik vond '+s.length+' adressen. Controleer de lijst voor je vertrekt.';
     }catch(e){fout('Lezen mislukt: '+(e&&e.message?e.message:e));}
   }
 
