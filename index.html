@@ -54,6 +54,13 @@ li{padding:2px 0}
 .tip{display:flex;gap:12px;background:var(--soft);border-radius:14px;padding:14px;font-size:.92rem}
 .tip svg{flex:none;color:var(--ac)}
 .hide{display:none}
+.rec{display:flex;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--bd)}
+.rec:first-of-type{border-top:0}
+.rec .tx b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.x{font:inherit;background:transparent;border:0;color:var(--mut);font-size:1.3rem;line-height:1;padding:6px 10px;cursor:pointer;border-radius:10px}
+.x:hover{background:var(--soft);color:var(--ac)}
+button.small{padding:8px 12px}
+.rec .tx small{white-space:normal}
 footer{text-align:center;color:var(--mut);font-size:.82rem;margin-top:8px}
 @media(max-width:420px){.blok{flex-wrap:wrap}.blok a.btn{width:100%;justify-content:center}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -78,6 +85,12 @@ footer{text-align:center;color:var(--mut);font-size:.82rem;margin-top:8px}
 
   <div id="msg"></div>
 
+  <div class="card hide" id="recent">
+    <div class="top"><b>Recente routes</b><button class="sec" id="wis">Alles wissen</button></div>
+    <div id="recentlijst"></div>
+    <p class="hint">Bewaard op dit toestel, 7 dagen lang. Niemand anders ziet ze.</p>
+  </div>
+
   <div id="result" class="hide">
     <div class="card">
       <div class="top">
@@ -100,7 +113,7 @@ footer{text-align:center;color:var(--mut);font-size:.82rem;margin-top:8px}
       <details><summary>Alle gevonden adressen controleren</summary><ol id="stops"></ol></details>
     </div>
   </div>
-  <footer>De PDF wordt alleen in je eigen browser gelezen.</footer>
+  <footer>Alles blijft op je eigen toestel: de PDF en de bewaarde routes worden nergens naartoe gestuurd.</footer>
 </main>
 
 <script>
@@ -162,7 +175,61 @@ function bouwLinks(stops,blok){
 (function(){
   if(typeof document==='undefined')return;
   var $=function(id){return document.getElementById(id)};
-  var stops=[],klaar={};
+  var stops=[],klaar={},cur=null;
+  var KEY='ptv-routes-v1',WEEK=7*24*3600*1000;
+
+  function laad(){
+    try{var a=JSON.parse(localStorage.getItem(KEY)||'[]'),nu=Date.now();
+      return a.filter(function(r){return r&&r.stops&&nu-r.t<WEEK})}catch(e){return[]}
+  }
+  function bewaar(a){try{localStorage.setItem(KEY,JSON.stringify(a))}catch(e){}}
+  function opslaan(){
+    if(!cur)return;
+    var a=laad().filter(function(r){return r.id!==cur.id});
+    a.unshift(cur);bewaar(a.slice(0,30));lijst();
+  }
+  function datum(t){
+    var d=new Date(t),p=function(n){return(n<10?'0':'')+n};
+    return p(d.getDate())+'/'+p(d.getMonth()+1)+' '+p(d.getHours())+':'+p(d.getMinutes());
+  }
+  function lijst(){
+    var a=laad(),box=$('recentlijst');box.innerHTML='';
+    $('recent').classList.toggle('hide',!a.length);
+    a.forEach(function(r){
+      var tot=Math.ceil(r.stops.length/(r.size||9)),gedaan=Object.keys(r.klaar||{}).length;
+      var row=document.createElement('div');row.className='rec';
+      var tx=document.createElement('div');tx.className='tx';
+      var b=document.createElement('b');b.textContent=r.naam;
+      var sm=document.createElement('small');
+      sm.textContent=datum(r.t)+' \u00b7 '+r.stops.length+' adressen \u00b7 '+gedaan+'/'+tot+' blokken gedaan';
+      tx.appendChild(b);tx.appendChild(sm);
+      var o=document.createElement('button');o.className='btn small';o.textContent='Open';
+      o.addEventListener('click',function(){openRoute(r)});
+      var x=document.createElement('button');x.className='x';x.setAttribute('aria-label','Verwijder route');x.textContent='\u00d7';
+      x.addEventListener('click',function(){
+        bewaar(laad().filter(function(q){return q.id!==r.id}));
+        if(cur&&cur.id===r.id){cur=null;$('result').classList.add('hide');}
+        lijst();
+      });
+      row.appendChild(tx);row.appendChild(o);row.appendChild(x);box.appendChild(row);
+    });
+  }
+  function openRoute(r){
+    cur=r;stops=r.stops;klaar=r.klaar||{};
+    $('size').value=String(r.size||9);
+    $('msg').textContent='';
+    toon();$('result').scrollIntoView({behavior:'smooth',block:'start'});
+  }
+  function nieuweRoute(naam,s){
+    stops=s;
+    var id=naam+'|'+s.length+'|'+s[0]+'|'+s[s.length-1];
+    var bestaand=laad().filter(function(r){return r.id===id})[0];
+    if(bestaand){openRoute(bestaand);return;}
+    klaar={};
+    cur={id:id,naam:naam,t:Date.now(),stops:s,klaar:klaar,size:parseInt($('size').value,10)};
+    toon();opslaan();
+    $('result').scrollIntoView({behavior:'smooth',block:'start'});
+  }
   if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 
   function fout(t){$('msg').textContent=t;$('result').classList.add('hide');}
@@ -178,11 +245,9 @@ function bouwLinks(stops,blok){
         var tc=await (await pdf.getPage(n)).getTextContent();
         pages.push({items:tc.items.map(function(i){return{str:i.str,x:i.transform[4],y:i.transform[5]}})});
       }
-      stops=extractStops(pages);
-      if(stops.length<2){fout('Geen adressen gevonden in deze PDF.');return;}
-      klaar={};
-      toon();
-      $('result').scrollIntoView({behavior:'smooth',block:'start'});
+      var s=extractStops(pages);
+      if(s.length<2){fout('Geen adressen gevonden in deze PDF.');return;}
+      nieuweRoute(file.name.replace(/\.pdf$/i,''),s);
     }catch(e){fout('Lezen mislukt: '+(e&&e.message?e.message:e));}
   }
 
@@ -202,7 +267,7 @@ function bouwLinks(stops,blok){
       tx.appendChild(t);tx.appendChild(sm);
       var a=document.createElement('a');a.className='btn';a.target='_blank';a.rel='noopener';a.href=b.url;
       a.textContent=klaar[i]?'Opnieuw openen':'Open in Maps';
-      a.addEventListener('click',function(){klaar[i]=true;row.classList.add('klaar');nr.textContent='\u2713';a.textContent='Opnieuw openen';});
+      a.addEventListener('click',function(){klaar[i]=true;row.classList.add('klaar');nr.textContent='\u2713';a.textContent='Opnieuw openen';if(cur){cur.klaar=klaar;cur.size=size;opslaan();}});
       row.appendChild(nr);row.appendChild(tx);row.appendChild(a);box.appendChild(row);
     });
     $('stops').innerHTML='';
@@ -217,7 +282,15 @@ function bouwLinks(stops,blok){
   ['dragover','dragenter'].forEach(function(ev){$('drop').addEventListener(ev,function(e){e.preventDefault();$('drop').classList.add('over')})});
   ['dragleave','drop'].forEach(function(ev){$('drop').addEventListener(ev,function(e){e.preventDefault();$('drop').classList.remove('over')})});
   $('drop').addEventListener('drop',function(e){var f=e.dataTransfer.files[0];if(f)lees(f)});
-  $('size').addEventListener('change',function(){if(stops.length){klaar={};toon()}});
+  $('size').addEventListener('change',function(){if(stops.length){klaar={};if(cur){cur.klaar=klaar;cur.size=parseInt($('size').value,10);opslaan();}toon()}});
+  var wisT;
+  $('wis').addEventListener('click',function(){
+    var b=$('wis');
+    if(b.dataset.zeker){bewaar([]);cur=null;$('result').classList.add('hide');b.textContent='Alles wissen';delete b.dataset.zeker;lijst();return;}
+    b.dataset.zeker='1';b.textContent='Zeker? Tik nogmaals';
+    clearTimeout(wisT);wisT=setTimeout(function(){b.textContent='Alles wissen';delete b.dataset.zeker},4000);
+  });
+  lijst();
   $('nieuw').addEventListener('click',function(){$('file').click()});
   $('copy').addEventListener('click',function(){
     var t=(window._links||[]).map(function(u,i){return'Blok '+(i+1)+': '+u}).join('\n\n');
