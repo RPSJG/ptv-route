@@ -295,7 +295,7 @@ function bouwLinks(stops,blok){
       var d=delen(s),li=el('li');
       li.appendChild(el('span','no',start+j+1));
       var st=el('span','st',d[0]);
-      if(d[1]&&d[1]!==hoofd){st.appendChild(document.createTextNode(' '));st.appendChild(el('span','pl','\u00b7 '+d[1]));}
+      if(d[1]){st.appendChild(document.createTextNode(' '));st.appendChild(el('span','pl','\u00b7 '+d[1]));}
       li.appendChild(st);
       ol.appendChild(li);
     });
