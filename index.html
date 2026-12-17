@@ -5,21 +5,28 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PTV-route naar Google Maps</title>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#0f62fe">
+<meta name="theme-color" content="#0a2b4a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="claude:search" content="Hulpmiddel dat een PTV Map&Guide routelijst (PDF) inleest en opsplitst in Google Maps-links van maximaal 9 stops, vanaf je huidige locatie. Sleep de PDF erin en open de routeblokken een voor een.">
 <style>
-:root{--bg:#f3f5f9;--card:#fff;--tx:#14181f;--mut:#667085;--ac:#0f62fe;--ac2:#4589ff;--soft:#e8f0ff;--bd:#e3e7ee;--ok:#0e8a4f;--okbg:#e3f6ec;--sh:0 1px 2px rgba(16,24,40,.05),0 8px 24px rgba(16,24,40,.06)}
-@media(prefers-color-scheme:dark){:root{--bg:#0d1117;--card:#161b22;--tx:#e8ecf2;--mut:#9aa6b6;--ac:#6ea6ff;--ac2:#8ab8ff;--soft:#16243d;--bd:#262d38;--ok:#4cc38a;--okbg:#10281c;--sh:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35)}}
+:root{--bg:#f4f6f9;--card:#fff;--tx:#0a2b4a;--mut:#5b6f84;--ac:#0a2b4a;--ac2:#3b6aa0;--soft:#e6edf5;--bd:#dde4ec;--ok:#0e8a4f;--okbg:#e3f6ec;--sh:0 1px 2px rgba(10,43,74,.05),0 8px 24px rgba(10,43,74,.07)}
+@media(prefers-color-scheme:dark){:root{--bg:#0a1724;--card:#102233;--tx:#e6edf5;--mut:#93a8bd;--ac:#8fb4e3;--ac2:#a9c6ec;--soft:#17314b;--bd:#233a52;--ok:#4cc38a;--okbg:#10281c;--sh:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35)}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
-.hero{background:linear-gradient(135deg,#0f62fe 0%,#4589ff 60%,#78a9ff 100%);color:#fff;padding:28px 18px 70px}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 Montserrat,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+.bar{background:#fff;border-bottom:1px solid #e3e8ee;padding:0 18px;height:60px;display:flex;align-items:center;justify-content:space-between}
+.bar .wm{font-size:1.45rem;font-weight:500;letter-spacing:-.02em;color:#0a2b4a}
+.bar .tg{font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:#5b6f84}
+@media(prefers-color-scheme:dark){.bar{background:#0a1724;border-color:#233a52}.bar .wm{color:#e6edf5}}
+.hero{background:linear-gradient(160deg,#4b6a96 0%,#7c7fb0 55%,#b79ac0 100%);color:#fff;padding:34px 18px 76px}
 .wrap{max-width:640px;margin:0 auto}
 .brand{display:flex;align-items:center;gap:12px}
-.logo{width:44px;height:44px;border-radius:12px;background:rgba(255,255,255,.18);display:grid;place-items:center;flex:none}
-h1{font-size:1.45rem;line-height:1.2;margin:0;font-weight:700;letter-spacing:-.01em}
+.logo{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.2);display:grid;place-items:center;flex:none}
+h1{font-size:1.3rem;line-height:1.25;margin:0;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
 .hero p{margin:12px 0 0;opacity:.92;font-size:.98rem;max-width:46ch}
 main{max-width:640px;margin:-46px auto 0;padding:0 14px 48px}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:18px;box-shadow:var(--sh);padding:18px;margin-bottom:14px}
@@ -42,10 +49,10 @@ select{font:inherit;padding:7px 10px;border-radius:10px;border:1px solid var(--b
 .tx{flex:1;min-width:0}
 .tx b{display:block}
 .tx small{display:block;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-a.btn,button.btn{font:inherit;font-weight:600;background:var(--ac);color:#fff;border:0;border-radius:12px;padding:10px 14px;text-decoration:none;cursor:pointer;white-space:nowrap;display:inline-flex;gap:6px;align-items:center}
+a.btn,button.btn{font:inherit;font-weight:600;background:var(--ac);color:#fff;border:0;border-radius:999px;padding:10px 18px;text-decoration:none;cursor:pointer;white-space:nowrap;display:inline-flex;gap:6px;align-items:center}
 @media(prefers-color-scheme:dark){a.btn,button.btn{color:#0b1220}}
 .blok.klaar a.btn{background:var(--soft);color:var(--ac)}
-button.sec{font:inherit;font-weight:600;background:transparent;color:var(--ac);border:1px solid var(--bd);border-radius:12px;padding:9px 14px;cursor:pointer}
+button.sec{font:inherit;font-weight:600;background:transparent;color:var(--ac);border:1px solid var(--bd);border-radius:999px;padding:9px 14px;cursor:pointer}
 .acts{display:flex;gap:10px;flex-wrap:wrap}
 details{margin-top:14px;color:var(--mut)}
 summary{cursor:pointer;font-weight:500}
@@ -67,6 +74,7 @@ footer{text-align:center;color:var(--mut);font-size:.82rem;margin-top:8px}
 </style>
 </head>
 <body>
+<div class="bar"><span class="wm">routeplanner</span><span class="tg">PTV &rarr; Google Maps</span></div>
 <header class="hero"><div class="wrap">
   <div class="brand">
     <div class="logo"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="2.2"/><circle cx="18" cy="5" r="2.2"/><path d="M8 19h7a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h6"/></svg></div>
