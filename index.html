@@ -5,75 +5,108 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PTV-route naar Google Maps</title>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#1a73e8">
+<meta name="theme-color" content="#0f62fe">
 <link rel="icon" href="icon-192.png">
-<meta name="claude:search" content="Hulpmiddel dat een PTV Map&Guide routelijst (PDF) inleest en opsplitst in Google Maps-links van maximaal 10 punten. Je sleept de PDF in de pagina en krijgt klikbare routeblokken. Eenvoudige, lichte pagina; ook bekend als routesplitter of multi-stop route tool.">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="claude:search" content="Hulpmiddel dat een PTV Map&Guide routelijst (PDF) inleest en opsplitst in Google Maps-links van maximaal 9 stops, vanaf je huidige locatie. Sleep de PDF erin en open de routeblokken een voor een.">
 <style>
-:root{--bg:#f6f7f9;--card:#fff;--tx:#1b1f24;--mut:#5f6b7a;--ac:#1a73e8;--bd:#dde1e7;--ok:#137333}
-@media(prefers-color-scheme:dark){:root{--bg:#14171b;--card:#1d2127;--tx:#e8eaed;--mut:#9aa5b1;--ac:#8ab4f8;--bd:#333a43;--ok:#81c995}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,sans-serif}
-main{max-width:720px;margin:0 auto;padding:20px 16px 60px}
-h1{font-size:1.4rem;margin:0 0 4px}
-p.sub{margin:0 0 18px;color:var(--mut)}
-.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px;margin-bottom:14px}
-#drop{border:2px dashed var(--bd);text-align:center;padding:28px 12px;cursor:pointer}
-#drop.over{border-color:var(--ac)}
-#drop b{display:block;font-size:1.05rem}
-#drop span{color:var(--mut);font-size:.9rem}
-label{font-size:.9rem;color:var(--mut)}
-select{font:inherit;padding:6px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--tx)}
-.blok{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-top:1px solid var(--bd)}
-.blok:first-of-type{border-top:0}
-.blok small{color:var(--mut);display:block}
-a.btn,button{font:inherit;background:var(--ac);color:#fff;border:0;border-radius:8px;padding:9px 14px;text-decoration:none;cursor:pointer;white-space:nowrap}
-@media(prefers-color-scheme:dark){a.btn,button{color:#0b1220}}
-button.sec{background:transparent;color:var(--ac);border:1px solid var(--ac)}
-details{margin-top:8px}
-ol{padding-left:22px;margin:8px 0}
-#msg{color:#b3261e;margin:8px 0}
-#ok{color:var(--ok);font-weight:600}
+:root{--bg:#f3f5f9;--card:#fff;--tx:#14181f;--mut:#667085;--ac:#0f62fe;--ac2:#4589ff;--soft:#e8f0ff;--bd:#e3e7ee;--ok:#0e8a4f;--okbg:#e3f6ec;--sh:0 1px 2px rgba(16,24,40,.05),0 8px 24px rgba(16,24,40,.06)}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1117;--card:#161b22;--tx:#e8ecf2;--mut:#9aa6b6;--ac:#6ea6ff;--ac2:#8ab8ff;--soft:#16243d;--bd:#262d38;--ok:#4cc38a;--okbg:#10281c;--sh:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35)}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+.hero{background:linear-gradient(135deg,#0f62fe 0%,#4589ff 60%,#78a9ff 100%);color:#fff;padding:28px 18px 70px}
+.wrap{max-width:640px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:44px;height:44px;border-radius:12px;background:rgba(255,255,255,.18);display:grid;place-items:center;flex:none}
+h1{font-size:1.45rem;line-height:1.2;margin:0;font-weight:700;letter-spacing:-.01em}
+.hero p{margin:12px 0 0;opacity:.92;font-size:.98rem;max-width:46ch}
+main{max-width:640px;margin:-46px auto 0;padding:0 14px 48px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:18px;box-shadow:var(--sh);padding:18px;margin-bottom:14px}
+#drop{border:2px dashed var(--bd);text-align:center;padding:30px 16px;cursor:pointer;transition:border-color .15s,background .15s}
+#drop:hover,#drop.over,#drop:focus-visible{border-color:var(--ac);background:var(--soft);outline:none}
+#drop .ic{width:56px;height:56px;margin:0 auto 10px;border-radius:50%;background:var(--soft);color:var(--ac);display:grid;place-items:center}
+#drop b{display:block;font-size:1.08rem}
+#drop span{color:var(--mut);font-size:.92rem}
+#msg{color:#c4301c;margin:0 0 12px;font-weight:500}
+#msg:empty{display:none}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--okbg);color:var(--ok);border-radius:999px;padding:5px 12px;font-weight:600;font-size:.9rem}
+.opt{display:flex;align-items:center;gap:8px;color:var(--mut);font-size:.9rem}
+select{font:inherit;padding:7px 10px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx)}
+.hint{color:var(--mut);font-size:.88rem;margin:12px 0 0}
+.blok{display:flex;align-items:center;gap:12px;padding:14px 0;border-top:1px solid var(--bd)}
+.blok:first-child{border-top:0;padding-top:4px}
+.nr{width:38px;height:38px;border-radius:50%;background:var(--soft);color:var(--ac);display:grid;place-items:center;font-weight:700;flex:none}
+.blok.klaar .nr{background:var(--okbg);color:var(--ok)}
+.tx{flex:1;min-width:0}
+.tx b{display:block}
+.tx small{display:block;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+a.btn,button.btn{font:inherit;font-weight:600;background:var(--ac);color:#fff;border:0;border-radius:12px;padding:10px 14px;text-decoration:none;cursor:pointer;white-space:nowrap;display:inline-flex;gap:6px;align-items:center}
+@media(prefers-color-scheme:dark){a.btn,button.btn{color:#0b1220}}
+.blok.klaar a.btn{background:var(--soft);color:var(--ac)}
+button.sec{font:inherit;font-weight:600;background:transparent;color:var(--ac);border:1px solid var(--bd);border-radius:12px;padding:9px 14px;cursor:pointer}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+details{margin-top:14px;color:var(--mut)}
+summary{cursor:pointer;font-weight:500}
+ol{margin:10px 0 0;padding-left:24px;color:var(--tx);font-size:.92rem}
+li{padding:2px 0}
+.tip{display:flex;gap:12px;background:var(--soft);border-radius:14px;padding:14px;font-size:.92rem}
+.tip svg{flex:none;color:var(--ac)}
 .hide{display:none}
+footer{text-align:center;color:var(--mut);font-size:.82rem;margin-top:8px}
+@media(max-width:420px){.blok{flex-wrap:wrap}.blok a.btn{width:100%;justify-content:center}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<header class="hero"><div class="wrap">
+  <div class="brand">
+    <div class="logo"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="2.2"/><circle cx="18" cy="5" r="2.2"/><path d="M8 19h7a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h6"/></svg></div>
+    <h1>PTV-route naar Google Maps</h1>
+  </div>
+  <p>Sleep je routelijst uit PTV Map&amp;Guide in de pagina en krijg ze klaar in blokken die Google Maps aankan.</p>
+</div></header>
+
 <main>
-<h1>PTV-route naar Google Maps</h1>
-<p class="sub">Zet een routelijst uit PTV Map&amp;Guide (PDF) om in links voor Google Maps. De PDF blijft op je eigen toestel: er wordt niets verstuurd.</p>
-
-<div class="card" id="drop" tabindex="0" role="button">
-  <b>Kies of sleep hier je PDF</b>
-  <span>De routelijst uit PTV Map&amp;Guide</span>
-  <input type="file" id="file" accept="application/pdf,.pdf" class="hide">
-</div>
-
-<div id="msg"></div>
-
-<div id="result" class="hide">
-  <div class="card">
-    <p id="ok"></p>
-    <label for="size">Stops per link:</label>
-    <select id="size">
-      <option value="9" selected>9 stops</option>
-      <option value="8">8</option>
-      <option value="7">7</option>
-      <option value="6">6</option>
-    </select>
-    <p style="color:var(--mut);font-size:.9rem;margin:10px 0 0">Elke link start vanaf je huidige locatie. Rijd de blokken na elkaar af: open blok 2 pas als je klaar bent met blok 1.</p>
+  <div class="card" id="drop" tabindex="0" role="button" aria-label="Kies een PDF">
+    <div class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0L7 9m5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg></div>
+    <b>Kies of sleep je PDF</b>
+    <span>De routelijst uit PTV Map&amp;Guide</span>
+    <input type="file" id="file" accept="application/pdf,.pdf" class="hide">
   </div>
-  <div class="card" id="blokken"></div>
-  <div class="card">
-    <button class="sec" id="copy">Kopieer alle links</button>
-    <details><summary>Alle gevonden adressen controleren</summary><ol id="stops"></ol></details>
+
+  <div id="msg"></div>
+
+  <div id="result" class="hide">
+    <div class="card">
+      <div class="top">
+        <span class="chip" id="ok"></span>
+        <div class="opt"><label for="size">Stops per link</label>
+          <select id="size"><option value="9" selected>9</option><option value="8">8</option><option value="7">7</option><option value="6">6</option></select></div>
+      </div>
+      <p class="hint">Elke link start vanaf je huidige locatie. Open blok 2 pas als je klaar bent met blok 1.</p>
+    </div>
+
+    <div class="card" id="blokken"></div>
+
+    <div class="tip">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/></svg>
+      <div>Tik in Google Maps op <b>Naar navigatie sturen</b> om het blok naar je Polestar te sturen.</div>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <div class="acts"><button class="sec" id="copy">Kopieer alle links</button><button class="sec" id="nieuw">Andere PDF</button></div>
+      <details><summary>Alle gevonden adressen controleren</summary><ol id="stops"></ol></details>
+    </div>
   </div>
-</div>
+  <footer>De PDF wordt alleen in je eigen browser gelezen.</footer>
 </main>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script>
 if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0)navigator.serviceWorker.register('sw.js').catch(function(){});
 </script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script>
 // ---- parser (begin) ----
 // pages: [{items:[{str,x,y}]}] -> lijst adressen
@@ -129,7 +162,7 @@ function bouwLinks(stops,blok){
 (function(){
   if(typeof document==='undefined')return;
   var $=function(id){return document.getElementById(id)};
-  var stops=[];
+  var stops=[],klaar={};
   if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 
   function fout(t){$('msg').textContent=t;$('result').classList.add('hide');}
@@ -147,25 +180,30 @@ function bouwLinks(stops,blok){
       }
       stops=extractStops(pages);
       if(stops.length<2){fout('Geen adressen gevonden in deze PDF.');return;}
+      klaar={};
       toon();
+      $('result').scrollIntoView({behavior:'smooth',block:'start'});
     }catch(e){fout('Lezen mislukt: '+(e&&e.message?e.message:e));}
   }
+
+  function kort(s){return s.split(',')[0]}
 
   function toon(){
     var size=parseInt($('size').value,10);
     var bl=bouwLinks(stops,size);
-    $('ok').textContent=stops.length+' adressen gevonden, '+bl.length+' links';
-    var h='';
+    $('ok').textContent=stops.length+' adressen \u00b7 '+bl.length+' blokken';
+    var box=$('blokken');box.innerHTML='';
     bl.forEach(function(b,i){
-      var a=b.deel[0].split(',')[0],z=b.deel[b.deel.length-1].split(',')[0];
-      h+='<div class="blok"><div><b>Blok '+(i+1)+'</b> ('+b.deel.length+' stops)<small></small></div>'+
-         '<a class="btn" target="_blank" rel="noopener" href="">Open in Google Maps</a></div>';
-    });
-    $('blokken').innerHTML=h;
-    var rows=$('blokken').querySelectorAll('.blok');
-    bl.forEach(function(b,i){
-      rows[i].querySelector('small').textContent=b.deel[0].split(',')[0]+' → '+b.deel[b.deel.length-1].split(',')[0];
-      rows[i].querySelector('a').href=b.url;
+      var row=document.createElement('div');row.className='blok'+(klaar[i]?' klaar':'');
+      var nr=document.createElement('div');nr.className='nr';nr.textContent=klaar[i]?'\u2713':(i+1);
+      var tx=document.createElement('div');tx.className='tx';
+      var t=document.createElement('b');t.textContent='Blok '+(i+1)+' \u00b7 '+b.deel.length+' stops';
+      var sm=document.createElement('small');sm.textContent=kort(b.deel[0])+' \u2192 '+kort(b.deel[b.deel.length-1]);
+      tx.appendChild(t);tx.appendChild(sm);
+      var a=document.createElement('a');a.className='btn';a.target='_blank';a.rel='noopener';a.href=b.url;
+      a.textContent=klaar[i]?'Opnieuw openen':'Open in Maps';
+      a.addEventListener('click',function(){klaar[i]=true;row.classList.add('klaar');nr.textContent='\u2713';a.textContent='Opnieuw openen';});
+      row.appendChild(nr);row.appendChild(tx);row.appendChild(a);box.appendChild(row);
     });
     $('stops').innerHTML='';
     stops.forEach(function(s){var li=document.createElement('li');li.textContent=s;$('stops').appendChild(li);});
@@ -174,16 +212,17 @@ function bouwLinks(stops,blok){
   }
 
   $('drop').addEventListener('click',function(){$('file').click()});
-  $('drop').addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' ')$('file').click()});
-  $('file').addEventListener('change',function(){if(this.files[0])lees(this.files[0])});
+  $('drop').addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();$('file').click()}});
+  $('file').addEventListener('change',function(){if(this.files[0])lees(this.files[0]);this.value=''});
   ['dragover','dragenter'].forEach(function(ev){$('drop').addEventListener(ev,function(e){e.preventDefault();$('drop').classList.add('over')})});
   ['dragleave','drop'].forEach(function(ev){$('drop').addEventListener(ev,function(e){e.preventDefault();$('drop').classList.remove('over')})});
   $('drop').addEventListener('drop',function(e){var f=e.dataTransfer.files[0];if(f)lees(f)});
-  $('size').addEventListener('change',function(){if(stops.length)toon()});
+  $('size').addEventListener('change',function(){if(stops.length){klaar={};toon()}});
+  $('nieuw').addEventListener('click',function(){$('file').click()});
   $('copy').addEventListener('click',function(){
     var t=(window._links||[]).map(function(u,i){return'Blok '+(i+1)+': '+u}).join('\n\n');
-    try{navigator.clipboard.writeText(t).then(function(){$('copy').textContent='Gekopieerd'},function(){$('copy').textContent='Kopiëren mislukt'});}
-    catch(e){$('copy').textContent='Kopiëren mislukt';}
+    try{navigator.clipboard.writeText(t).then(function(){$('copy').textContent='Gekopieerd'},function(){$('copy').textContent='Kopi\u00ebren mislukt'});}
+    catch(e){$('copy').textContent='Kopi\u00ebren mislukt';}
   });
 })();
 </script>
