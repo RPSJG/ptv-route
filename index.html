@@ -365,20 +365,25 @@ function bouwLinks(stops,blok){
     a.innerHTML=PIJL+'<span>Open in Maps</span>';
     a.addEventListener('click',function(){trilling();setTimeout(sluitMenu,200)});
     sh.appendChild(a);
+    sh.appendChild(knop('Adres hierna toevoegen','',function(){trilling();voegToeMenu(it);}));
     sh.appendChild(knop(it.skip?'Terugzetten':'Overslaan','',function(){
       trilling();sluitMenu();
       wijzig(function(E){var e=E.filter(function(x){return x.i===it.i})[0];e.skip=!e.skip;e.done=false;});
     }));
     sh.appendChild(knop('Annuleren','gh',sluitMenu));
   }
-  function voegToeMenu(){
-    var n=actief().length;
-    var sh=blad('Adres toevoegen');
+  function voegToeMenu(na){
+    var n=actief().length,def=n+1,titel='Adres toevoegen';
+    if(na){
+      def=actief().filter(function(x){return x.i<=na.i}).length+1;
+      var dn=delen(na.s);titel='Na: '+dn[0]+(dn[1]?' \u00b7 '+dn[1]:'');
+    }
+    var sh=blad(titel);
     var a=el('input','inp');a.type='text';a.placeholder='Straat nr, gemeente of postcode';
     a.setAttribute('autocomplete','off');a.setAttribute('autocapitalize','words');a.setAttribute('enterkeyhint','next');
     var rij=el('div','rij');
     var lb=el('label','','Op plaats nr. (1\u2013'+(n+1)+')');
-    var p=el('input','inp');p.type='number';p.inputMode='numeric';p.min=1;p.max=n+1;p.value=n+1;
+    var p=el('input','inp');p.type='number';p.inputMode='numeric';p.min=1;p.max=n+1;p.value=def;
     rij.appendChild(lb);rij.appendChild(p);
     sh.appendChild(a);sh.appendChild(rij);
     sh.appendChild(knop('Toevoegen','main',function(){
@@ -551,7 +556,7 @@ function bouwLinks(stops,blok){
       p.files[0].getFile().then(lees);
     });
   }
-  $('add').addEventListener('click',voegToeMenu);
+  $('add').addEventListener('click',function(){voegToeMenu()});
   $('nieuw').addEventListener('click',function(){$('file').click()});
   $('copy').addEventListener('click',function(){
     var t=(window._links||[]).map(function(u,i){return'Blok '+(i+1)+': '+u}).join('\n\n');
