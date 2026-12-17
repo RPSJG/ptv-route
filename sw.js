@@ -1,5 +1,5 @@
 var CACHE='ptv-route-v1';
-var SHELL=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','vendor/pdf.min.js','vendor/pdf.worker.min.js'];
+var SHELL=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','vendor/pdf.min.js','vendor/pdf.worker.min.js','vendor/montserrat-latin-wght-normal.woff2'];
 
 self.addEventListener('install',function(e){
   e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(SHELL)}).then(function(){return self.skipWaiting()}));

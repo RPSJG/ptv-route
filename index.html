@@ -6,13 +6,11 @@
 <title>PTV-route</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0a2b4a">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="claude:search" content="Hulpmiddel dat een PTV Map&Guide routelijst (PDF) inleest en opsplitst in Google Maps-links van maximaal 9 stops, vanaf je huidige locatie. Sleep de PDF erin en open de routeblokken een voor een.">
 <style>
+@font-face{font-family:Montserrat;font-style:normal;font-weight:100 900;font-display:swap;src:url(vendor/montserrat-latin-wght-normal.woff2) format("woff2")}
 :root{--bg:#eef2f7;--card:#fff;--tx:#0a2b4a;--mut:#5b6f84;--ac:#0a2b4a;--soft:#e6edf5;--bd:#dde4ec;--ok:#0e8a4f;--okbg:#dcf3e7;--sh:0 2px 4px rgba(10,43,74,.05),0 10px 28px rgba(10,43,74,.09)}
 @media(prefers-color-scheme:dark){:root{--bg:#08121d;--card:#102233;--tx:#e9eff6;--mut:#9bb0c5;--ac:#8fb4e3;--soft:#17314b;--bd:#233a52;--ok:#4cc38a;--okbg:#10281c;--sh:0 2px 4px rgba(0,0,0,.4),0 10px 28px rgba(0,0,0,.4)}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -222,7 +220,7 @@ function bouwLinks(stops,blok){
 (function(){
   if(typeof document==='undefined')return;
   var $=function(id){return document.getElementById(id)};
-  var stops=[],klaar={},cur=null,aan={},grootte=9,skip={};
+  var stops=[],klaar={},cur=null,aan={},grootte=9,skip={},brk={};
   var KEY='ptv-routes-v1',WEEK=7*24*3600*1000;
   var CHEV='<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
   var PIJL='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 21 3l-8 18-2-8-8-2z"/></svg>';
@@ -247,7 +245,21 @@ function bouwLinks(stops,blok){
     var a=laad().filter(function(r){return r.id!==cur.id});
     a.unshift(cur);bewaar(a.slice(0,30));lijst();
   }
-  function aantalBlokken(r){return Math.ceil((r.stops.length-(r.skip?r.skip.length:0))/(r.size||9))}
+  function mapVan(a){var o={};(a||[]).forEach(function(i){o[i]=true});return o}
+  function indeling(size,st,sk,bk){
+    st=st||stops;sk=sk||skip;bk=bk||brk;
+    var segs=[],cu=[],pend=false,out=[];
+    st.forEach(function(s,i){
+      if(bk[i])pend=true;
+      if(sk[i])return;
+      if(pend&&cu.length){segs.push(cu);cu=[];}
+      pend=false;cu.push({s:s,i:i});
+    });
+    if(cu.length)segs.push(cu);
+    segs.forEach(function(sg){for(var k=0;k<sg.length;k+=size)out.push(sg.slice(k,k+size));});
+    return out;
+  }
+  function aantalBlokken(r){return indeling(r.size||9,r.stops,mapVan(r.skip),mapVan(r.brk)).length}
 
   function lijst(){
     var a=laad(),box=$('recentlijst');box.innerHTML='';
@@ -270,7 +282,7 @@ function bouwLinks(stops,blok){
     });
   }
   function openRoute(r){
-    cur=r;stops=r.stops;klaar=r.klaar||{};aan={};grootte=r.size||9;skip={};(r.skip||[]).forEach(function(i){skip[i]=true});
+    cur=r;stops=r.stops;klaar=r.klaar||{};aan={};grootte=r.size||9;skip=mapVan(r.skip);brk=mapVan(r.brk);
     $('msg').textContent='';
     $('recent').open=false;
     render();
@@ -281,8 +293,8 @@ function bouwLinks(stops,blok){
     var id=naam+'|'+s.length+'|'+s[0]+'|'+s[s.length-1];
     var bestaand=laad().filter(function(r){return r.id===id})[0];
     if(bestaand){openRoute(bestaand);return;}
-    klaar={};aan={};skip={};
-    cur={id:id,naam:naam,t:Date.now(),stops:s,klaar:klaar,size:grootte,skip:[]};
+    klaar={};aan={};skip={};brk={};
+    cur={id:id,naam:naam,t:Date.now(),stops:s,klaar:klaar,size:grootte,skip:[],brk:[]};
     $('recent').open=false;
     render();opslaan();
     window.scrollTo({top:0,behavior:'smooth'});
@@ -315,13 +327,16 @@ function bouwLinks(stops,blok){
     if(m2)return[m2[1],m2[2]];
     return[s.replace(/,\s*Belgi\u00eb$/,''),''];
   }
-  function sync(){if(cur){cur.stops=stops;cur.skip=Object.keys(skip).map(Number);cur.klaar=klaar;cur.size=grootte;opslaan();}}
+  function sync(){if(cur){cur.stops=stops;cur.skip=Object.keys(skip).map(Number);cur.brk=Object.keys(brk).map(Number);cur.klaar=klaar;cur.size=grootte;opslaan();}}
   function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e}
 
   function actief(){var a=[];stops.forEach(function(s,i){if(!skip[i])a.push({s:s,i:i})});return a;}
-  function blokken(act,size){
-    var bl=bouwLinks(act.map(function(x){return x.s}),size);
-    bl.forEach(function(b,k){b.items=act.slice(k*size,k*size+b.deel.length);});
+  function blokken(size){
+    var bl=[],n=0;
+    indeling(size).forEach(function(items){
+      var b=bouwLinks(items.map(function(x){return x.s}),size)[0];
+      b.items=items;b.start=n;n+=items.length;bl.push(b);
+    });
     bl.forEach(function(b,k){
       var lo=k===0?0:b.items[0].i;
       var hi=k===bl.length-1?stops.length:bl[k+1].items[0].i;
@@ -331,16 +346,16 @@ function bouwLinks(stops,blok){
     return bl;
   }
   function wijzig(fn){
-    var size=grootte,act=actief(),done={};
-    act.forEach(function(x,p){done[x.i]=!!klaar[Math.floor(p/size)]});
-    var E=stops.map(function(s,i){return{s:s,i:i,skip:!!skip[i],done:!!done[i]}});
+    var size=grootte,done={};
+    indeling(size).forEach(function(items,k){items.forEach(function(x){done[x.i]=!!klaar[k]})});
+    var E=stops.map(function(s,i){return{s:s,i:i,skip:!!skip[i],brk:!!brk[i],done:!!done[i]}});
     fn(E);
-    stops=[];skip={};
-    E.forEach(function(e,k){stops.push(e.s);if(e.skip)skip[k]=true;});
-    var act2=E.filter(function(e){return!e.skip}),nieuw={};
-    for(var k=0;k*size<act2.length;k++){
-      if(act2.slice(k*size,k*size+size).every(function(e){return e.done}))nieuw[k]=true;
-    }
+    stops=[];skip={};brk={};
+    E.forEach(function(e,k){stops.push(e.s);if(e.skip)skip[k]=true;if(e.brk)brk[k]=true;});
+    var nieuw={};
+    indeling(size).forEach(function(items,k){
+      if(items.every(function(x){return E[x.i].done}))nieuw[k]=true;
+    });
     klaar=nieuw;
     sync();render();
   }
@@ -365,6 +380,16 @@ function bouwLinks(stops,blok){
     a.addEventListener('click',function(){trilling();setTimeout(sluitMenu,200)});
     sh.appendChild(a);
     sh.appendChild(knop('Adres hierna toevoegen','',function(){trilling();voegToeMenu(it);}));
+    if(!it.skip){
+      var eerste=actief()[0];
+      if(brk[it.i]||(eerste&&eerste.i!==it.i)){
+        var heeft=!!brk[it.i];
+        sh.appendChild(knop(heeft?'Blokgrens weghalen':'Nieuw blok vanaf hier','',function(){
+          trilling();sluitMenu();
+          wijzig(function(E){var e=E.filter(function(x){return x.i===it.i})[0];e.brk=!e.brk;});
+        }));
+      }
+    }
     sh.appendChild(knop(it.skip?'Terugzetten':'Overslaan','',function(){
       trilling();sluitMenu();
       wijzig(function(E){var e=E.filter(function(x){return x.i===it.i})[0];e.skip=!e.skip;e.done=false;});
@@ -433,7 +458,7 @@ function bouwLinks(stops,blok){
 
   function render(){
     var size=grootte;
-    var bl=blokken(actief(),size),tot=bl.length;
+    var bl=blokken(size),tot=bl.length;
     var eerste=-1,gedaan=Object.keys(klaar).length;
     for(var q=0;q<tot;q++){if(!klaar[q]){eerste=q;break;}}
 
@@ -450,14 +475,14 @@ function bouwLinks(stops,blok){
       var b0=bl[eerste];
       h.appendChild(el('div','lbl','Volgend blok'));
       h.appendChild(el('h2','','Blok '+(eerste+1)+' van '+tot));
-      h.appendChild(el('div','sub',b0.deel.length+' stops \u00b7 adres '+(eerste*size+1)+' t/m '+(eerste*size+b0.deel.length)));
+      h.appendChild(el('div','sub',b0.deel.length+' stops \u00b7 adres '+(b0.start+1)+' t/m '+(b0.start+b0.deel.length)));
       var go=el('a','go');go.target='_blank';go.rel='noopener';go.href=b0.url;
       go.innerHTML=PIJL+'<span>Open in Maps</span>';
       go.addEventListener('click',function(){
         trilling();klaar[eerste]=true;sync();setTimeout(render,500);
       });
       h.appendChild(go);
-      h.appendChild(adresLijst(b0,eerste*size,'heradr'));
+      h.appendChild(adresLijst(b0,b0.start,'heradr'));
     }else{
       h.className='hero klaarkaart';
       h.appendChild(el('div','lbl','Route afgewerkt'));
@@ -481,14 +506,14 @@ function bouwLinks(stops,blok){
       var tx=el('div','tx');
       var t=el('b','','Blok '+(i+1));
       var sp=el('span');sp.innerHTML=CHEV;t.appendChild(sp.firstChild);
-      var sm=el('small','',b.deel.length+' stops \u00b7 '+(i*size+1)+'\u2013'+(i*size+b.deel.length));
+      var sm=el('small','',b.deel.length+' stops \u00b7 '+(b.start+1)+'\u2013'+(b.start+b.deel.length));
       tx.appendChild(t);tx.appendChild(sm);
 
       var a=el('a','open-btn',klaar[i]?'Opnieuw':'Open');a.target='_blank';a.rel='noopener';a.href=b.url;
 
       kop.appendChild(nr);kop.appendChild(tx);kop.appendChild(a);
       row.appendChild(kop);
-      row.appendChild(adresLijst(b,i*size,'adr'));
+      row.appendChild(adresLijst(b,b.start,'adr'));
 
       tx.addEventListener('click',function(){var o=!row.classList.contains('open');row.classList.toggle('open',o);aan[i]=o;});
       nr.addEventListener('click',function(){
