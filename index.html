@@ -13,114 +13,103 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="claude:search" content="Hulpmiddel dat een PTV Map&Guide routelijst (PDF) inleest en opsplitst in Google Maps-links van maximaal 9 stops, vanaf je huidige locatie. Sleep de PDF erin en open de routeblokken een voor een.">
 <style>
-:root{--bg:#f4f6f9;--card:#fff;--tx:#0a2b4a;--mut:#5b6f84;--ac:#0a2b4a;--ac2:#3b6aa0;--soft:#e6edf5;--bd:#dde4ec;--ok:#0e8a4f;--okbg:#e3f6ec;--sh:0 1px 2px rgba(10,43,74,.05),0 8px 24px rgba(10,43,74,.07)}
-@media(prefers-color-scheme:dark){:root{--bg:#0a1724;--card:#102233;--tx:#e6edf5;--mut:#93a8bd;--ac:#8fb4e3;--ac2:#a9c6ec;--soft:#17314b;--bd:#233a52;--ok:#4cc38a;--okbg:#10281c;--sh:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35)}}
+:root{--bg:#f4f6f9;--card:#fff;--tx:#0a2b4a;--mut:#5b6f84;--ac:#0a2b4a;--soft:#e6edf5;--bd:#dde4ec;--ok:#0e8a4f;--okbg:#e3f6ec;--sh:0 1px 2px rgba(10,43,74,.05),0 6px 18px rgba(10,43,74,.06)}
+@media(prefers-color-scheme:dark){:root{--bg:#0a1724;--card:#102233;--tx:#e6edf5;--mut:#93a8bd;--ac:#8fb4e3;--soft:#17314b;--bd:#233a52;--ok:#4cc38a;--okbg:#10281c;--sh:0 1px 2px rgba(0,0,0,.4),0 6px 18px rgba(0,0,0,.35)}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 Montserrat,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
-.bar{background:#fff;border-bottom:1px solid #e3e8ee;padding:0 14px;height:44px;display:flex;align-items:center;justify-content:space-between}
-.bar .wm{font-size:1.15rem;font-weight:500;letter-spacing:-.02em;color:#0a2b4a}
-.bar .tg{font-size:.65rem;letter-spacing:.12em;text-transform:uppercase;color:#5b6f84}
-@media(prefers-color-scheme:dark){.bar{background:#0a1724;border-color:#233a52}.bar .wm{color:#e6edf5}}
-.hero{background:linear-gradient(160deg,#4b6a96 0%,#7c7fb0 55%,#b79ac0 100%);color:#fff;padding:14px 14px 44px}
-.wrap{max-width:640px;margin:0 auto}
-.brand{display:flex;align-items:center;gap:10px}
-.logo{width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.2);display:grid;place-items:center;flex:none}
-h1{font-size:.95rem;line-height:1.25;margin:0;font-weight:700;letter-spacing:.05em;text-transform:uppercase}
-.hero p{margin:8px 0 0;opacity:.92;font-size:.85rem;max-width:46ch}
-main{max-width:640px;margin:-30px auto 0;padding:0 12px 28px}
-.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;box-shadow:var(--sh);padding:12px 14px;margin-bottom:10px}
-#drop{border:2px dashed var(--bd);text-align:center;padding:14px 12px;cursor:pointer;transition:border-color .15s,background .15s}
+.bar{background:var(--card);border-bottom:1px solid var(--bd);height:46px;padding:0 14px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:5}
+.bar h1{margin:0;font-size:1.15rem;font-weight:500;letter-spacing:-.02em}
+.bar .tg{font-size:.65rem;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+main{max-width:640px;margin:0 auto;padding:12px 12px 24px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;box-shadow:var(--sh);margin-bottom:10px}
+button,a.btn{font:inherit}
+.btn{font-weight:600;font-size:.85rem;background:var(--ac);color:#fff;border:0;border-radius:999px;padding:7px 14px;text-decoration:none;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center}
+@media(prefers-color-scheme:dark){.btn{color:#0b1220}}
+.btn.alt{background:var(--soft);color:var(--ac)}
+.sec{font-weight:600;font-size:.8rem;background:transparent;color:var(--ac);border:1px solid var(--bd);border-radius:999px;padding:6px 12px;cursor:pointer}
+.link{background:none;border:0;color:var(--mut);font-size:.75rem;cursor:pointer;padding:4px 6px;text-decoration:underline}
+
+#drop{display:flex;align-items:center;gap:12px;padding:10px 12px;cursor:pointer;border:2px dashed var(--bd);box-shadow:none;transition:border-color .15s,background .15s}
 #drop:hover,#drop.over,#drop:focus-visible{border-color:var(--ac);background:var(--soft);outline:none}
-#drop .ic{width:38px;height:38px;margin:0 auto 6px;border-radius:50%;background:var(--soft);color:var(--ac);display:grid;place-items:center}
-#drop b{display:block;font-size:.98rem}
-#drop span{color:var(--mut);font-size:.8rem}
-#msg{color:#c4301c;margin:0 0 12px;font-weight:500}
+#drop .ic{width:36px;height:36px;border-radius:50%;background:var(--soft);color:var(--ac);display:grid;place-items:center;flex:none}
+#drop b{display:block;font-size:.92rem;line-height:1.2}
+#drop span{color:var(--mut);font-size:.76rem}
+#msg{color:#c4301c;margin:0 0 10px;font-weight:500}
 #msg:empty{display:none}
-.top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.chip{display:inline-flex;align-items:center;gap:6px;background:var(--okbg);color:var(--ok);border-radius:999px;padding:3px 10px;font-weight:600;font-size:.8rem}
-.opt{display:flex;align-items:center;gap:8px;color:var(--mut);font-size:.8rem}
-select{font:inherit;padding:4px 8px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx)}
-.hint{color:var(--mut);font-size:.78rem;margin:8px 0 0}
-.blok{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--bd)}
-.blok:first-child{border-top:0;padding-top:4px}
-.nr{border:0;font:inherit;cursor:pointer;width:30px;height:30px;border-radius:50%;font-size:.85rem;background:var(--soft);color:var(--ac);display:grid;place-items:center;font-weight:700;flex:none}
-.blok.klaar .nr{background:var(--okbg);color:var(--ok)}
-.tx{flex:1;min-width:0}
-.tx b{display:block}
-.tx small{display:block;font-size:.78rem;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-a.btn,button.btn{font:inherit;font-weight:600;background:var(--ac);color:#fff;border:0;border-radius:999px;padding:7px 14px;font-size:.85rem;text-decoration:none;cursor:pointer;white-space:nowrap;display:inline-flex;gap:6px;align-items:center}
-@media(prefers-color-scheme:dark){a.btn,button.btn{color:#0b1220}}
-.blok.klaar a.btn{background:var(--soft);color:var(--ac)}
-button.sec{font:inherit;font-weight:600;background:transparent;color:var(--ac);border:1px solid var(--bd);border-radius:999px;padding:6px 12px;font-size:.8rem;cursor:pointer}
-.acts{display:flex;gap:10px;flex-wrap:wrap}
-details{margin-top:10px;color:var(--mut)}
-summary{cursor:pointer;font-weight:500}
-ol{margin:8px 0 0;padding-left:22px;color:var(--tx);font-size:.82rem}
-li{padding:2px 0}
-.tip{display:flex;gap:10px;background:var(--soft);border-radius:12px;padding:10px 12px;font-size:.8rem}
-.tip svg{flex:none;color:var(--ac)}
-.hide{display:none}
-.rec{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--bd)}
-.rec:first-of-type{border-top:0}
-.rec .tx b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.x{font:inherit;background:transparent;border:0;color:var(--mut);font-size:1.3rem;line-height:1;padding:6px 10px;cursor:pointer;border-radius:10px}
+
+details.card>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:9px 12px;font-weight:600;font-size:.85rem}
+details.card>summary::-webkit-details-marker{display:none}
+summary .n{color:var(--mut);font-weight:500}
+summary .sp{flex:1}
+.chev{width:16px;height:16px;flex:none;color:var(--mut);transition:transform .15s}
+details[open]>summary .chev{transform:rotate(180deg)}
+#recentlijst{padding:0 12px 6px}
+.rec{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--bd);cursor:pointer}
+.rec b{flex:1;min-width:0;font-weight:600;font-size:.82rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pill{font-size:.72rem;font-weight:600;border-radius:999px;padding:2px 8px;background:var(--soft);color:var(--ac);white-space:nowrap}
+.pill.ok{background:var(--okbg);color:var(--ok)}
+.x{background:transparent;border:0;color:var(--mut);font-size:1.2rem;line-height:1;padding:2px 8px;cursor:pointer;border-radius:8px}
 .x:hover{background:var(--soft);color:var(--ac)}
-button.small{padding:6px 12px}
-.rec .tx small{white-space:normal}
-footer{text-align:center;color:var(--mut);font-size:.72rem;margin-top:6px}
+
+.kopregel{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 2px 8px}
+.chip{white-space:nowrap;background:var(--okbg);color:var(--ok);border-radius:999px;padding:3px 10px;font-weight:600;font-size:.78rem}
+.opt{white-space:nowrap;display:flex;align-items:center;gap:6px;color:var(--mut);font-size:.76rem}
+select{font:inherit;font-size:.8rem;padding:3px 6px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--tx)}
+
+.blok{border-top:1px solid var(--bd)}
+.blok:first-child{border-top:0}
+.kop{display:flex;align-items:center;gap:8px;padding:9px 10px}
+.nr{border:0;cursor:pointer;width:30px;height:30px;border-radius:50%;font-weight:700;font-size:.85rem;background:var(--soft);color:var(--ac);display:grid;place-items:center;flex:none}
+.blok.klaar .nr{background:var(--okbg);color:var(--ok)}
+.blok.klaar .btn{background:var(--soft);color:var(--ac)}
+.tx{flex:1;min-width:0;cursor:pointer}
+.tx b{display:block;font-size:.85rem;line-height:1.25}
+.tx small{display:block;font-size:.74rem;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.blok .chev{cursor:pointer}
+.blok.open .chev{transform:rotate(180deg)}
+.adr{display:none;list-style:none;margin:0;padding:0 12px 10px 48px}
+.blok.open .adr{display:block}
+.adr li{display:flex;gap:8px;font-size:.78rem;padding:2px 0;line-height:1.3}
+.adr .no{color:var(--mut);min-width:20px;text-align:right;flex:none;font-variant-numeric:tabular-nums}
+.adr .pl{color:var(--mut)}
+
+.tip{font-size:.74rem;color:var(--mut);text-align:center;margin:2px 8px 10px}
+.acts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:8px}
+footer{text-align:center;color:var(--mut);font-size:.7rem;margin-top:6px}
+.hide{display:none!important}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<div class="bar"><span class="wm">routeplanner</span><span class="tg">PTV &rarr; Google Maps</span></div>
-<header class="hero"><div class="wrap">
-  <div class="brand">
-    <div class="logo"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="2.2"/><circle cx="18" cy="5" r="2.2"/><path d="M8 19h7a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h6"/></svg></div>
-    <h1>PTV-route naar Google Maps</h1>
-  </div>
-  <p>Sleep je routelijst uit PTV Map&amp;Guide in de pagina en krijg ze klaar in blokken die Google Maps aankan.</p>
-</div></header>
+<div class="bar"><h1>routeplanner</h1><span class="tg">PTV &rarr; Google Maps</span></div>
 
 <main>
   <div class="card" id="drop" tabindex="0" role="button" aria-label="Kies een PDF">
-    <div class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0L7 9m5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg></div>
-    <b>Kies of sleep je PDF</b>
-    <span>De routelijst uit PTV Map&amp;Guide</span>
+    <div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0L7 9m5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg></div>
+    <div><b>Kies of sleep je PDF</b><span>Routelijst uit PTV Map&amp;Guide</span></div>
     <input type="file" id="file" accept="application/pdf,.pdf" class="hide">
   </div>
 
   <div id="msg"></div>
 
-  <div class="card hide" id="recent">
-    <div class="top"><b>Recente routes</b><button class="sec" id="wis">Alles wissen</button></div>
+  <details class="card hide" id="recent" open>
+    <summary>Recente routes <span class="n" id="recentn"></span><span class="sp"></span>
+      <button class="link" id="wis" type="button">Alles wissen</button>
+      <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>
     <div id="recentlijst"></div>
-    <p class="hint">Bewaard op dit toestel, 7 dagen lang. Niemand anders ziet ze.</p>
-  </div>
+  </details>
 
   <div id="result" class="hide">
-    <div class="card">
-      <div class="top">
-        <span class="chip" id="ok"></span>
-        <div class="opt"><label for="size">Stops per link</label>
-          <select id="size"><option value="9" selected>9</option><option value="8">8</option><option value="7">7</option><option value="6">6</option></select></div>
-      </div>
-      <p class="hint">Elke link start vanaf je huidige locatie. Open blok 2 pas als je klaar bent met blok 1.</p>
+    <div class="kopregel">
+      <span class="chip" id="ok"></span>
+      <div class="opt"><label for="size">Per link</label>
+        <select id="size"><option value="9" selected>9</option><option value="8">8</option><option value="7">7</option><option value="6">6</option></select></div>
     </div>
-
     <div class="card" id="blokken"></div>
-
-    <div class="tip">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/></svg>
-      <div>Tik in Google Maps op <b>Naar navigatie sturen</b> om het blok naar je Polestar te sturen.</div>
-    </div>
-
-    <div class="card" style="margin-top:10px">
-      <div class="acts"><button class="sec" id="copy">Kopieer alle links</button><button class="sec" id="nieuw">Andere PDF</button></div>
-      <details><summary>Alle gevonden adressen controleren</summary><ol id="stops"></ol></details>
-    </div>
+    <p class="tip">Elke link start vanaf je huidige locatie. Tik in Maps op <b>Naar navigatie sturen</b> voor je Polestar.</p>
+    <div class="acts"><button class="sec" id="copy" type="button">Kopieer alle links</button><button class="sec" id="nieuw" type="button">Andere PDF</button></div>
   </div>
-  <footer>Alles blijft op je eigen toestel: de PDF en de bewaarde routes worden nergens naartoe gestuurd.</footer>
+  <footer>Alles blijft op je eigen toestel. Routes worden 7 dagen bewaard.</footer>
 </main>
 
 <script>
@@ -182,8 +171,10 @@ function bouwLinks(stops,blok){
 (function(){
   if(typeof document==='undefined')return;
   var $=function(id){return document.getElementById(id)};
-  var stops=[],klaar={},cur=null;
+  var stops=[],klaar={},cur=null,aan={};
   var KEY='ptv-routes-v1',WEEK=7*24*3600*1000;
+  var CHEV='<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
+  if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 
   function laad(){
     try{var a=JSON.parse(localStorage.getItem(KEY)||'[]'),nu=Date.now();
@@ -195,49 +186,48 @@ function bouwLinks(stops,blok){
     var a=laad().filter(function(r){return r.id!==cur.id});
     a.unshift(cur);bewaar(a.slice(0,30));lijst();
   }
-  function datum(t){
-    var d=new Date(t),p=function(n){return(n<10?'0':'')+n};
-    return p(d.getDate())+'/'+p(d.getMonth()+1)+' '+p(d.getHours())+':'+p(d.getMinutes());
-  }
+  function aantalBlokken(r){return Math.ceil(r.stops.length/(r.size||9))}
+
   function lijst(){
     var a=laad(),box=$('recentlijst');box.innerHTML='';
     $('recent').classList.toggle('hide',!a.length);
+    $('recentn').textContent=a.length?'('+a.length+')':'';
     a.forEach(function(r){
-      var tot=Math.ceil(r.stops.length/(r.size||9)),gedaan=Object.keys(r.klaar||{}).length;
+      var tot=aantalBlokken(r),g=Object.keys(r.klaar||{}).length;
       var row=document.createElement('div');row.className='rec';
-      var tx=document.createElement('div');tx.className='tx';
+      row.title=r.stops.length+' adressen';
       var b=document.createElement('b');b.textContent=r.naam;
-      var sm=document.createElement('small');
-      sm.textContent=datum(r.t)+' \u00b7 '+r.stops.length+' adressen \u00b7 '+gedaan+'/'+tot+' blokken gedaan';
-      tx.appendChild(b);tx.appendChild(sm);
-      var o=document.createElement('button');o.className='btn small';o.textContent='Open';
-      o.addEventListener('click',function(){openRoute(r)});
-      var x=document.createElement('button');x.className='x';x.setAttribute('aria-label','Verwijder route');x.textContent='\u00d7';
-      x.addEventListener('click',function(){
+      var p=document.createElement('span');p.className='pill'+(g>=tot?' ok':'');p.textContent=g+'/'+tot;
+      var x=document.createElement('button');x.className='x';x.type='button';x.setAttribute('aria-label','Verwijder route');x.textContent='\u00d7';
+      x.addEventListener('click',function(e){
+        e.stopPropagation();
         bewaar(laad().filter(function(q){return q.id!==r.id}));
         if(cur&&cur.id===r.id){cur=null;$('result').classList.add('hide');}
         lijst();
       });
-      row.appendChild(tx);row.appendChild(o);row.appendChild(x);box.appendChild(row);
+      row.addEventListener('click',function(){openRoute(r)});
+      row.appendChild(b);row.appendChild(p);row.appendChild(x);box.appendChild(row);
     });
   }
   function openRoute(r){
-    cur=r;stops=r.stops;klaar=r.klaar||{};
+    cur=r;stops=r.stops;klaar=r.klaar||{};aan={};
     $('size').value=String(r.size||9);
     $('msg').textContent='';
-    toon();$('result').scrollIntoView({behavior:'smooth',block:'start'});
+    $('recent').open=false;
+    render();
+    window.scrollTo({top:0,behavior:'smooth'});
   }
   function nieuweRoute(naam,s){
     stops=s;
     var id=naam+'|'+s.length+'|'+s[0]+'|'+s[s.length-1];
     var bestaand=laad().filter(function(r){return r.id===id})[0];
     if(bestaand){openRoute(bestaand);return;}
-    klaar={};
+    klaar={};aan={};
     cur={id:id,naam:naam,t:Date.now(),stops:s,klaar:klaar,size:parseInt($('size').value,10)};
-    toon();opslaan();
-    $('result').scrollIntoView({behavior:'smooth',block:'start'});
+    $('recent').open=false;
+    render();opslaan();
+    window.scrollTo({top:0,behavior:'smooth'});
   }
-  if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 
   function fout(t){$('msg').textContent=t;$('result').classList.add('hide');}
 
@@ -258,34 +248,74 @@ function bouwLinks(stops,blok){
     }catch(e){fout('Lezen mislukt: '+(e&&e.message?e.message:e));}
   }
 
-  function kort(s){return s.split(',')[0]}
+  function delen(s){
+    var m=s.match(/^(.*?),\s*\d{4}\s+(.+?),\s*Belgi\u00eb$/);
+    return m?[m[1],m[2]]:[s,''];
+  }
+  function voortgang(tot){
+    $('ok').textContent=stops.length+' adressen \u00b7 '+Object.keys(klaar).length+'/'+tot+' gedaan';
+  }
+  function sync(tot){voortgang(tot);if(cur){cur.klaar=klaar;cur.size=parseInt($('size').value,10);opslaan();}}
 
-  function toon(){
+  function render(){
     var size=parseInt($('size').value,10);
-    var bl=bouwLinks(stops,size);
-    $('ok').textContent=stops.length+' adressen \u00b7 '+bl.length+' blokken';
+    var bl=bouwLinks(stops,size),tot=bl.length;
+    var eerste=-1;
+    for(var q=0;q<tot;q++){if(!klaar[q]){eerste=q;break;}}
+    voortgang(tot);
     var box=$('blokken');box.innerHTML='';
     bl.forEach(function(b,i){
-      var row=document.createElement('div');row.className='blok'+(klaar[i]?' klaar':'');
-      var nr=document.createElement('button');nr.className='nr';nr.type='button';nr.textContent=klaar[i]?'\u2713':(i+1);nr.title='Tik om als geopend/ongeopend te markeren';nr.setAttribute('aria-label','Blok '+(i+1)+' markeren als geopend of ongeopend');
+      var open=(aan[i]!==undefined)?aan[i]:(i===eerste);
+      var row=document.createElement('div');
+      row.className='blok'+(klaar[i]?' klaar':'')+(open?' open':'');
+      var kop=document.createElement('div');kop.className='kop';
+
+      var nr=document.createElement('button');nr.className='nr';nr.type='button';
+      nr.textContent=klaar[i]?'\u2713':(i+1);
+      nr.title='Tik om als geopend/ongeopend te markeren';
+      nr.setAttribute('aria-label','Blok '+(i+1)+' markeren als geopend of ongeopend');
+
       var tx=document.createElement('div');tx.className='tx';
       var t=document.createElement('b');t.textContent='Blok '+(i+1)+' \u00b7 '+b.deel.length+' stops';
-      var sm=document.createElement('small');sm.textContent=kort(b.deel[0])+' \u2192 '+kort(b.deel[b.deel.length-1]);
+      var sm=document.createElement('small');
+      sm.textContent=delen(b.deel[0])[0]+' \u2192 '+delen(b.deel[b.deel.length-1])[0];
       tx.appendChild(t);tx.appendChild(sm);
+
       var a=document.createElement('a');a.className='btn';a.target='_blank';a.rel='noopener';a.href=b.url;
-      a.textContent=klaar[i]?'Opnieuw openen':'Open in Maps';
-      nr.addEventListener('click',function(){
-        if(klaar[i]){delete klaar[i];row.classList.remove('klaar');nr.textContent=(i+1);a.textContent='Open in Maps';}
-        else{klaar[i]=true;row.classList.add('klaar');nr.textContent='\u2713';a.textContent='Opnieuw openen';}
-        if(cur){cur.klaar=klaar;cur.size=size;opslaan();}
+      a.textContent=klaar[i]?'Opnieuw':'Open in Maps';
+
+      var ch=document.createElement('span');ch.innerHTML=CHEV;ch=ch.firstChild;
+
+      kop.appendChild(nr);kop.appendChild(tx);kop.appendChild(a);kop.appendChild(ch);
+      row.appendChild(kop);
+
+      var ol=document.createElement('ol');ol.className='adr';
+      b.deel.forEach(function(s,j){
+        var d=delen(s),li=document.createElement('li');
+        var no=document.createElement('span');no.className='no';no.textContent=(i*size+j+1);
+        var tk=document.createElement('span');tk.textContent=d[0];
+        var pl=document.createElement('span');pl.className='pl';pl.textContent=d[1];
+        li.appendChild(no);li.appendChild(tk);li.appendChild(pl);ol.appendChild(li);
       });
-      a.addEventListener('click',function(){klaar[i]=true;row.classList.add('klaar');nr.textContent='\u2713';a.textContent='Opnieuw openen';if(cur){cur.klaar=klaar;cur.size=size;opslaan();}});
-      row.appendChild(nr);row.appendChild(tx);row.appendChild(a);box.appendChild(row);
+      row.appendChild(ol);
+
+      function wissel(){var o=!row.classList.contains('open');row.classList.toggle('open',o);aan[i]=o;}
+      tx.addEventListener('click',wissel);ch.addEventListener('click',wissel);
+
+      nr.addEventListener('click',function(){
+        if(klaar[i]){delete klaar[i];aan[i]=true;}
+        else{klaar[i]=true;aan[i]=false;}
+        sync(tot);render();
+      });
+      a.addEventListener('click',function(){
+        klaar[i]=true;aan[i]=false;row.classList.add('klaar');nr.textContent='\u2713';a.textContent='Opnieuw';
+        sync(tot);
+        setTimeout(render,400);
+      });
+      box.appendChild(row);
     });
-    $('stops').innerHTML='';
-    stops.forEach(function(s){var li=document.createElement('li');li.textContent=s;$('stops').appendChild(li);});
-    $('result').classList.remove('hide');
     window._links=bl.map(function(b){return b.url});
+    $('result').classList.remove('hide');
   }
 
   $('drop').addEventListener('click',function(){$('file').click()});
@@ -294,9 +324,10 @@ function bouwLinks(stops,blok){
   ['dragover','dragenter'].forEach(function(ev){$('drop').addEventListener(ev,function(e){e.preventDefault();$('drop').classList.add('over')})});
   ['dragleave','drop'].forEach(function(ev){$('drop').addEventListener(ev,function(e){e.preventDefault();$('drop').classList.remove('over')})});
   $('drop').addEventListener('drop',function(e){var f=e.dataTransfer.files[0];if(f)lees(f)});
-  $('size').addEventListener('change',function(){if(stops.length){klaar={};if(cur){cur.klaar=klaar;cur.size=parseInt($('size').value,10);opslaan();}toon()}});
+  $('size').addEventListener('change',function(){if(stops.length){klaar={};aan={};if(cur){cur.klaar=klaar;cur.size=parseInt($('size').value,10);opslaan();}render()}});
   var wisT;
-  $('wis').addEventListener('click',function(){
+  $('wis').addEventListener('click',function(e){
+    e.preventDefault();e.stopPropagation();
     var b=$('wis');
     if(b.dataset.zeker){bewaar([]);cur=null;$('result').classList.add('hide');b.textContent='Alles wissen';delete b.dataset.zeker;lijst();return;}
     b.dataset.zeker='1';b.textContent='Zeker? Tik nogmaals';
@@ -331,6 +362,7 @@ function bouwLinks(stops,blok){
     try{navigator.clipboard.writeText(t).then(function(){$('copy').textContent='Gekopieerd'},function(){$('copy').textContent='Kopi\u00ebren mislukt'});}
     catch(e){$('copy').textContent='Kopi\u00ebren mislukt';}
   });
+  if(location.hash==='#test')window.__test={nieuweRoute:nieuweRoute};
 })();
 </script>
 </body>
