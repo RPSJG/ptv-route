@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <title>PTV-route</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0a2b4a">
@@ -19,17 +19,16 @@
 body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 Montserrat,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;-webkit-text-size-adjust:100%}
 button,a{font:inherit;touch-action:manipulation}
 .bar{background:var(--card);color:var(--tx);height:62px;padding:0 18px;display:flex;align-items:center;position:sticky;top:0;z-index:5;box-shadow:0 1px 0 var(--bd),0 4px 14px rgba(10,43,74,.08)}
+.upl{margin-left:auto;width:52px;height:52px;border-radius:50%;border:0;background:var(--ac);color:#fff;display:grid;place-items:center;cursor:pointer;flex:none}
+.upl:active{opacity:.8}
+.upl.over{outline:3px solid var(--ok)}
+@media(prefers-color-scheme:dark){.upl{color:#08121d}}
 .logo{display:flex;flex-direction:column;line-height:1}
 .logo h1{margin:0;font-size:1.7rem;font-weight:500;letter-spacing:-.035em;color:var(--tx)}
 .logo span{font-size:.56rem;letter-spacing:.3em;text-transform:uppercase;color:var(--mut);margin:3px 0 0 2px;font-weight:500}
 main{max-width:640px;margin:0 auto;padding:14px 12px 28px}
 .card{background:var(--card);border-radius:20px;box-shadow:var(--sh);margin-bottom:14px;overflow:hidden}
 
-#drop{display:flex;align-items:center;gap:14px;padding:12px 16px;min-height:68px;cursor:pointer;border:2.5px dashed var(--bd);box-shadow:none;background:transparent;border-radius:20px;transition:border-color .15s,background .15s}
-#drop:active,#drop.over,#drop:focus-visible{border-color:var(--ac);background:var(--soft);outline:none}
-#drop .ic{width:46px;height:46px;border-radius:50%;background:var(--ac);color:var(--card);display:grid;place-items:center;flex:none}
-#drop b{display:block;font-size:1.05rem;line-height:1.2}
-#drop span{color:var(--mut);font-size:.85rem}
 #msg{color:#c4301c;margin:0 0 12px;font-weight:600}
 #msg:empty{display:none}
 
@@ -95,6 +94,20 @@ details[open]>summary .chev{transform:rotate(180deg)}
 .adr .st{flex:1;min-width:0;overflow-wrap:anywhere}
 .adr .pl{color:var(--mut);font-size:.85rem;white-space:nowrap}
 
+.adr li,.heradr li{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+li.skip .st,li.skip .no{text-decoration:line-through;opacity:.45}
+#menu{position:fixed;inset:0;z-index:20}
+#menu .ov{position:absolute;inset:0;background:rgba(5,15,28,.55)}
+#menu .sheet{position:absolute;left:0;right:0;bottom:0;max-width:640px;margin:0 auto;background:var(--card);border-radius:24px 24px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;box-shadow:0 -10px 40px rgba(0,0,0,.25)}
+.sh-t{font-weight:700;font-size:1.05rem;text-align:center;padding:2px 6px 8px;overflow-wrap:anywhere}
+.mb{display:flex;align-items:center;justify-content:center;gap:10px;min-height:60px;border-radius:18px;border:2px solid var(--bd);background:var(--card);color:var(--ac);font-weight:700;font-size:1.1rem;text-decoration:none;cursor:pointer}
+.mb.main{background:var(--ac);border-color:var(--ac);color:#fff}
+@media(prefers-color-scheme:dark){.mb.main{color:#08121d}}
+.mb.gh{border-color:transparent;color:var(--mut)}
+.inp{width:100%;min-height:56px;border:2px solid var(--bd);border-radius:16px;padding:0 14px;font:inherit;font-size:1.05rem;background:var(--bg);color:var(--tx)}
+.rij{display:flex;align-items:center;gap:12px}
+.rij label{font-weight:600;font-size:.95rem;flex:1}
+.rij .inp{width:96px;text-align:center}
 .inst{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 4px 12px}
 .inst>span{font-size:.85rem;color:var(--mut);font-weight:600}
 .seg{display:flex;gap:6px}
@@ -111,15 +124,12 @@ footer{text-align:center;color:var(--mut);font-size:.74rem;margin-top:4px}
 </style>
 </head>
 <body>
-<div class="bar"><div class="logo"><h1>routeplanner</h1><span>PTV &rarr; Google Maps</span></div></div>
+<div class="bar"><div class="logo"><h1>routeplanner</h1><span>PTV &rarr; Google Maps</span></div>
+  <button class="upl" id="drop" type="button" aria-label="PDF kiezen"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0L7 9m5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg></button>
+  <input type="file" id="file" accept="application/pdf,.pdf" class="hide">
+</div>
 
 <main>
-  <div class="card" id="drop" tabindex="0" role="button" aria-label="Kies een PDF">
-    <div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0L7 9m5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg></div>
-    <div><b>Kies of sleep je PDF</b><span>Routelijst uit PTV Map&amp;Guide</span></div>
-    <input type="file" id="file" accept="application/pdf,.pdf" class="hide">
-  </div>
-
   <div id="msg"></div>
 
   <details class="card hide" id="recent" open>
@@ -138,9 +148,11 @@ footer{text-align:center;color:var(--mut);font-size:.74rem;margin-top:4px}
     <div class="sect">Alle blokken</div>
     <div class="card" id="blokken"></div>
 
+    <div class="acts"><button class="sec" id="add" type="button">+ Adres toevoegen</button></div>
     <div class="inst"><span>Stops per link</span><div class="seg" id="seg"></div></div>
     <div class="acts"><button class="sec" id="copy" type="button">Kopieer links</button><button class="sec" id="nieuw" type="button">Andere PDF</button></div>
   </div>
+  <div id="menu" class="hide"></div>
   <footer>Alles blijft op je eigen toestel. Routes worden 7 dagen bewaard.</footer>
 </main>
 
@@ -211,7 +223,7 @@ function bouwLinks(stops,blok){
 (function(){
   if(typeof document==='undefined')return;
   var $=function(id){return document.getElementById(id)};
-  var stops=[],klaar={},cur=null,aan={},grootte=9;
+  var stops=[],klaar={},cur=null,aan={},grootte=9,skip={};
   var KEY='ptv-routes-v1',WEEK=7*24*3600*1000;
   var CHEV='<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
   var PIJL='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 21 3l-8 18-2-8-8-2z"/></svg>';
@@ -236,7 +248,7 @@ function bouwLinks(stops,blok){
     var a=laad().filter(function(r){return r.id!==cur.id});
     a.unshift(cur);bewaar(a.slice(0,30));lijst();
   }
-  function aantalBlokken(r){return Math.ceil(r.stops.length/(r.size||9))}
+  function aantalBlokken(r){return Math.ceil((r.stops.length-(r.skip?r.skip.length:0))/(r.size||9))}
 
   function lijst(){
     var a=laad(),box=$('recentlijst');box.innerHTML='';
@@ -259,7 +271,7 @@ function bouwLinks(stops,blok){
     });
   }
   function openRoute(r){
-    cur=r;stops=r.stops;klaar=r.klaar||{};aan={};grootte=r.size||9;
+    cur=r;stops=r.stops;klaar=r.klaar||{};aan={};grootte=r.size||9;skip={};(r.skip||[]).forEach(function(i){skip[i]=true});
     $('msg').textContent='';
     $('recent').open=false;
     render();
@@ -270,8 +282,8 @@ function bouwLinks(stops,blok){
     var id=naam+'|'+s.length+'|'+s[0]+'|'+s[s.length-1];
     var bestaand=laad().filter(function(r){return r.id===id})[0];
     if(bestaand){openRoute(bestaand);return;}
-    klaar={};aan={};
-    cur={id:id,naam:naam,t:Date.now(),stops:s,klaar:klaar,size:grootte};
+    klaar={};aan={};skip={};
+    cur={id:id,naam:naam,t:Date.now(),stops:s,klaar:klaar,size:grootte,skip:[]};
     $('recent').open=false;
     render();opslaan();
     window.scrollTo({top:0,behavior:'smooth'});
@@ -299,19 +311,112 @@ function bouwLinks(stops,blok){
 
   function delen(s){
     var m=s.match(/^(.*?),\s*\d{4}\s+(.+?),\s*Belgi\u00eb$/);
-    return m?[m[1],m[2]]:[s,''];
+    if(m)return[m[1],m[2]];
+    var m2=s.match(/^(.*?),\s*([^,]+),\s*Belgi\u00eb$/);
+    if(m2)return[m2[1],m2[2]];
+    return[s.replace(/,\s*Belgi\u00eb$/,''),''];
   }
-  function sync(){if(cur){cur.klaar=klaar;cur.size=grootte;opslaan();}}
+  function sync(){if(cur){cur.stops=stops;cur.skip=Object.keys(skip).map(Number);cur.klaar=klaar;cur.size=grootte;opslaan();}}
   function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e}
 
-  function adresLijst(b,start,cls,hoofd){
-    var ol=el('ol',cls);
-    b.deel.forEach(function(s,j){
-      var d=delen(s),li=el('li');
-      li.appendChild(el('span','no',start+j+1));
+  function actief(){var a=[];stops.forEach(function(s,i){if(!skip[i])a.push({s:s,i:i})});return a;}
+  function blokken(act,size){
+    var bl=bouwLinks(act.map(function(x){return x.s}),size);
+    bl.forEach(function(b,k){b.items=act.slice(k*size,k*size+b.deel.length);});
+    bl.forEach(function(b,k){
+      var lo=k===0?0:b.items[0].i;
+      var hi=k===bl.length-1?stops.length:bl[k+1].items[0].i;
+      b.lijst=[];
+      for(var i=lo;i<hi;i++)b.lijst.push({s:stops[i],i:i,skip:!!skip[i]});
+    });
+    return bl;
+  }
+  function wijzig(fn){
+    var size=grootte,act=actief(),done={};
+    act.forEach(function(x,p){done[x.i]=!!klaar[Math.floor(p/size)]});
+    var E=stops.map(function(s,i){return{s:s,i:i,skip:!!skip[i],done:!!done[i]}});
+    fn(E);
+    stops=[];skip={};
+    E.forEach(function(e,k){stops.push(e.s);if(e.skip)skip[k]=true;});
+    var act2=E.filter(function(e){return!e.skip}),nieuw={};
+    for(var k=0;k*size<act2.length;k++){
+      if(act2.slice(k*size,k*size+size).every(function(e){return e.done}))nieuw[k]=true;
+    }
+    klaar=nieuw;
+    sync();render();
+  }
+
+  function sluitMenu(){var m=$('menu');m.classList.add('hide');m.innerHTML='';}
+  function blad(titel){
+    var m=$('menu');m.innerHTML='';m.classList.remove('hide');
+    var t0=Date.now();
+    var ov=el('div','ov');ov.addEventListener('click',function(){if(Date.now()-t0>350)sluitMenu()});
+    var sh=el('div','sheet');
+    sh.appendChild(el('div','sh-t',titel));
+    m.appendChild(ov);m.appendChild(sh);
+    return sh;
+  }
+  function knop(txt,cls,fn){var b=el('button','mb '+cls,txt);b.type='button';b.addEventListener('click',fn);return b;}
+  function menu(it){
+    var d=delen(it.s);
+    var sh=blad(d[0]+(d[1]?' \u00b7 '+d[1]:''));
+    var a=el('a','mb main');a.target='_blank';a.rel='noopener';
+    a.href='https://www.google.com/maps/dir/?api=1&travelmode=driving&destination='+encodeURIComponent(it.s);
+    a.innerHTML=PIJL+'<span>Open in Maps</span>';
+    a.addEventListener('click',function(){trilling();setTimeout(sluitMenu,200)});
+    sh.appendChild(a);
+    sh.appendChild(knop(it.skip?'Terugzetten':'Overslaan','',function(){
+      trilling();sluitMenu();
+      wijzig(function(E){var e=E.filter(function(x){return x.i===it.i})[0];e.skip=!e.skip;e.done=false;});
+    }));
+    sh.appendChild(knop('Annuleren','gh',sluitMenu));
+  }
+  function voegToeMenu(){
+    var n=actief().length;
+    var sh=blad('Adres toevoegen');
+    var a=el('input','inp');a.type='text';a.placeholder='Straat nr, gemeente of postcode';
+    a.setAttribute('autocomplete','off');a.setAttribute('autocapitalize','words');a.setAttribute('enterkeyhint','next');
+    var rij=el('div','rij');
+    var lb=el('label','','Op plaats nr. (1\u2013'+(n+1)+')');
+    var p=el('input','inp');p.type='number';p.inputMode='numeric';p.min=1;p.max=n+1;p.value=n+1;
+    rij.appendChild(lb);rij.appendChild(p);
+    sh.appendChild(a);sh.appendChild(rij);
+    sh.appendChild(knop('Toevoegen','main',function(){
+      var t=a.value.replace(/\s+/g,' ').trim().replace(/,\s*Belgi[e\u00eb]$/i,'');
+      if(!t){a.focus();return;}
+      var pos=parseInt(p.value,10);
+      trilling();sluitMenu();
+      wijzig(function(E){
+        var act=E.filter(function(e){return!e.skip});
+        var N=isNaN(pos)?act.length+1:Math.max(1,Math.min(pos,act.length+1));
+        var idx=N>act.length?E.length:E.indexOf(act[N-1]);
+        E.splice(idx,0,{s:t+', Belgi\u00eb',skip:false,done:false});
+      });
+    }));
+    sh.appendChild(knop('Annuleren','gh',sluitMenu));
+    setTimeout(function(){a.focus()},50);
+  }
+  function koppel(li,it){
+    var t=null,x0=0,y0=0;
+    function stop(){clearTimeout(t);t=null}
+    li.addEventListener('pointerdown',function(e){
+      x0=e.clientX;y0=e.clientY;stop();
+      t=setTimeout(function(){t=null;trilling();menu(it);},550);
+    });
+    li.addEventListener('pointermove',function(e){if(t&&(Math.abs(e.clientX-x0)>10||Math.abs(e.clientY-y0)>10))stop();});
+    ['pointerup','pointercancel','pointerleave'].forEach(function(ev){li.addEventListener(ev,stop)});
+    li.addEventListener('contextmenu',function(e){e.preventDefault()});
+  }
+
+  function adresLijst(b,start,cls){
+    var ol=el('ol',cls),n=start;
+    b.lijst.forEach(function(it){
+      var d=delen(it.s),li=el('li',it.skip?'skip':'');
+      li.appendChild(el('span','no',it.skip?'\u2013':++n));
       var st=el('span','st',d[0]);
       if(d[1]){st.appendChild(document.createTextNode(' '));st.appendChild(el('span','pl','\u00b7 '+d[1]));}
       li.appendChild(st);
+      koppel(li,it);
       ol.appendChild(li);
     });
     return ol;
@@ -324,7 +429,7 @@ function bouwLinks(stops,blok){
 
   function render(){
     var size=grootte;
-    var bl=bouwLinks(stops,size),tot=bl.length,hoofd=hoofdplaats();
+    var bl=blokken(actief(),size),tot=bl.length;
     var eerste=-1,gedaan=Object.keys(klaar).length;
     for(var q=0;q<tot;q++){if(!klaar[q]){eerste=q;break;}}
 
@@ -332,7 +437,8 @@ function bouwLinks(stops,blok){
     var pr=$('prog');pr.innerHTML='';
     for(var k=0;k<tot;k++){var sg=el('i',klaar[k]?'d':(k===eerste?'nu':''));pr.appendChild(sg);}
     $('proglbl').textContent=gedaan+' van '+tot+' blokken gedaan';
-    $('progadr').textContent=stops.length+' adressen';
+    var nAct=0;bl.forEach(function(b){nAct+=b.deel.length});
+    $('progadr').textContent=nAct+' adressen'+(stops.length>nAct?' \u00b7 '+(stops.length-nAct)+' overgeslagen':'');
 
     // hero: het volgende blok
     var h=$('hero');h.innerHTML='';
@@ -347,7 +453,7 @@ function bouwLinks(stops,blok){
         trilling();klaar[eerste]=true;sync();setTimeout(render,500);
       });
       h.appendChild(go);
-      h.appendChild(adresLijst(b0,eerste*size,'heradr',hoofd));
+      h.appendChild(adresLijst(b0,eerste*size,'heradr'));
     }else{
       h.className='hero klaarkaart';
       h.appendChild(el('div','lbl','Route afgewerkt'));
@@ -378,7 +484,7 @@ function bouwLinks(stops,blok){
 
       kop.appendChild(nr);kop.appendChild(tx);kop.appendChild(a);
       row.appendChild(kop);
-      row.appendChild(adresLijst(b,i*size,'adr',hoofd));
+      row.appendChild(adresLijst(b,i*size,'adr'));
 
       tx.addEventListener('click',function(){var o=!row.classList.contains('open');row.classList.toggle('open',o);aan[i]=o;});
       nr.addEventListener('click',function(){
@@ -445,6 +551,7 @@ function bouwLinks(stops,blok){
       p.files[0].getFile().then(lees);
     });
   }
+  $('add').addEventListener('click',voegToeMenu);
   $('nieuw').addEventListener('click',function(){$('file').click()});
   $('copy').addEventListener('click',function(){
     var t=(window._links||[]).map(function(u,i){return'Blok '+(i+1)+': '+u}).join('\n\n');
