@@ -56,15 +56,17 @@ details[open]>summary .chev{transform:rotate(180deg)}
 
 .hero{background:linear-gradient(150deg,#0a2b4a 0%,#35568a 58%,#8a84b8 100%);color:#fff;padding:18px 16px 16px;border-radius:24px;box-shadow:0 12px 32px rgba(10,43,74,.35);margin-bottom:16px}
 .hero .lbl{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;opacity:.8;font-weight:600}
-.hero h2{margin:2px 0 0;font-size:1.7rem;line-height:1.15;font-weight:700;letter-spacing:-.01em}
+.hero h2{margin:2px 0 0;font-size:1.5rem;line-height:1.15;font-weight:700;letter-spacing:-.01em}
 .hero .sub{opacity:.85;font-size:.95rem;margin-top:2px}
 .go{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:68px;margin:16px 0 4px;background:#fff;color:#0a2b4a;font-weight:700;font-size:1.25rem;border-radius:20px;text-decoration:none;box-shadow:0 6px 16px rgba(0,0,0,.22);border:0;cursor:pointer}
 .go:active{transform:scale(.985);background:#e6edf5}
 .heradr{list-style:none;margin:12px 0 0;padding:6px 10px;background:rgba(255,255,255,.12);border-radius:14px}
-.heradr li{display:flex;gap:12px;padding:8px 2px;font-size:1rem;line-height:1.25;border-top:1px solid rgba(255,255,255,.14)}
+.heradr li{display:flex;flex-wrap:wrap;column-gap:10px;padding:8px 2px;font-size:.95rem;line-height:1.25;border-top:1px solid rgba(255,255,255,.14)}
 .heradr li:first-child{border-top:0}
-.heradr .no{min-width:26px;text-align:right;opacity:.65;font-variant-numeric:tabular-nums;flex:none}
-.heradr .pl{opacity:.7;margin-left:auto;padding-left:8px;text-align:right;flex:none}
+.heradr .no{width:26px;text-align:right;opacity:.65;font-variant-numeric:tabular-nums;flex:none}
+.heradr .st{flex:1 1 0;min-width:9em;overflow-wrap:anywhere}
+.heradr .pl{opacity:.7;font-size:.85rem;flex:none;margin-left:36px;width:100%;order:3}
+@media(min-width:420px){.heradr .pl{width:auto;margin-left:auto;order:0}}
 .klaarkaart{text-align:center;padding:10px 6px 6px}
 .klaarkaart h2{font-size:1.5rem}
 .klaarkaart .go{min-height:60px;font-size:1.05rem}
@@ -73,6 +75,7 @@ details[open]>summary .chev{transform:rotate(180deg)}
 .blok{border-top:1px solid var(--bd)}
 .blok:first-child{border-top:0}
 .kop{display:flex;align-items:center;gap:10px;padding:10px 12px;min-height:72px}
+.tx b .chev{margin-left:2px}
 .blok.nu{background:var(--soft)}
 .nr{border:0;cursor:pointer;width:48px;height:48px;border-radius:50%;font-weight:700;font-size:1.1rem;background:var(--soft);color:var(--ac);display:grid;place-items:center;flex:none}
 .blok.nu .nr{background:var(--card)}
@@ -85,11 +88,13 @@ details[open]>summary .chev{transform:rotate(180deg)}
 @media(prefers-color-scheme:dark){.open-btn{color:#08121d}}
 .open-btn:active{opacity:.8}
 .blok.klaar .open-btn{background:var(--soft);color:var(--ac)}
-.adr{display:none;list-style:none;margin:0;padding:0 16px 12px 70px}
+.adr{display:none;list-style:none;margin:0;padding:0 14px 12px 14px}
 .blok.open .adr{display:block}
-.adr li{display:flex;gap:10px;font-size:.92rem;padding:5px 0;line-height:1.3}
-.adr .no{color:var(--mut);min-width:24px;text-align:right;flex:none;font-variant-numeric:tabular-nums}
-.adr .pl{color:var(--mut);margin-left:auto;padding-left:8px;flex:none}
+.adr li{display:flex;flex-wrap:wrap;column-gap:10px;font-size:.9rem;padding:5px 0;line-height:1.3}
+.adr .no{color:var(--mut);width:24px;text-align:right;flex:none;font-variant-numeric:tabular-nums}
+.adr .st{flex:1 1 0;min-width:8em;overflow-wrap:anywhere}
+.adr .pl{color:var(--mut);font-size:.82rem;flex:none;margin-left:34px;width:100%;order:3}
+@media(min-width:420px){.adr .pl{width:auto;margin-left:auto;order:0}}
 
 .inst{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 4px 12px}
 .inst>span{font-size:.85rem;color:var(--mut);font-weight:600}
@@ -291,7 +296,7 @@ function bouwLinks(stops,blok){
     b.deel.forEach(function(s,j){
       var d=delen(s),li=el('li');
       li.appendChild(el('span','no',start+j+1));
-      li.appendChild(el('span','',d[0]));
+      li.appendChild(el('span','st',d[0]));
       li.appendChild(el('span','pl',d[1]));
       ol.appendChild(li);
     });
@@ -345,9 +350,9 @@ function bouwLinks(stops,blok){
       nr.setAttribute('aria-label','Blok '+(i+1)+' markeren als gedaan of niet gedaan');
 
       var tx=el('div','tx');
-      var t=el('b','','Blok '+(i+1)+' \u00b7 '+b.deel.length+' stops');
+      var t=el('b','','Blok '+(i+1));
       var sp=el('span');sp.innerHTML=CHEV;t.appendChild(sp.firstChild);
-      var sm=el('small','',delen(b.deel[0])[0]+' \u2192 '+delen(b.deel[b.deel.length-1])[0]);
+      var sm=el('small','',b.deel.length+' stops \u00b7 '+(i*size+1)+'\u2013'+(i*size+b.deel.length));
       tx.appendChild(t);tx.appendChild(sm);
 
       var a=el('a','open-btn',klaar[i]?'Opnieuw':'Open');a.target='_blank';a.rel='noopener';a.href=b.url;
