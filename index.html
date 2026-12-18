@@ -521,7 +521,7 @@ function bouwLinks(stops,blok){
     for(var k=0;k<tot;k++){var sg=el('i',klaar[k]?'d':(k===eerste?'nu':''));pr.appendChild(sg);}
     $('proglbl').textContent=gedaan+' van '+tot+' blokken gedaan';
     var nAct=0;bl.forEach(function(b){nAct+=b.deel.length});
-    $('progadr').textContent=nAct+' adressen'+(stops.length>nAct?' \u00b7 '+(stops.length-nAct)+' overgeslagen':'');
+    $('progadr').textContent=nAct+' adressen';
 
     var vb=$('vertrek'),vr=vertrekRef(bl,0);
     vb.innerHTML='';
