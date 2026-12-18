@@ -528,10 +528,13 @@ function bouwLinks(stops,blok){
     if(vr===null){vb.classList.add('hide');}
     else{
       vb.classList.remove('hide');
+      var sh0=versch===null?0:versch,laatste=-1;
+      for(var z=stops.length-1;z>=0;z--){if(!skip[z]&&tijd&&tijd[z]!=null){laatste=z;break;}}
       var kol=el('div','kol');
-      kol.appendChild(el('span','',versch===null?'Vertrek: tik om in te stellen':'Vertrek '+hhmm(vr+(versch0!==null?versch0:versch))));
-      var volg=eerste>=0&&versch!==null?eta(bl[eerste].items[0].i):null;
-      kol.appendChild(el('small','',versch===null?'gepland '+hhmm(vr):(volg&&eerste>0?'Blok '+(eerste+1)+' verwacht rond '+volg:'tik om aan te passen')));
+      var vt=hhmm(vr+(versch0!==null?versch0:sh0));
+      kol.appendChild(el('span','','Vertrek '+vt+(laatste>=0?' \u00b7 Aankomst '+hhmm(tijd[laatste]+sh0):'')));
+      var volg=eerste>0&&versch!==null?eta(bl[eerste].items[0].i):null;
+      kol.appendChild(el('small','',versch===null?'gepland \u00b7 tik om in te stellen':(volg?'Blok '+(eerste+1)+' verwacht rond '+volg:'tik om aan te passen')));
       vb.appendChild(kol);
       if(delta!==null){
         var d=Math.round(delta);
