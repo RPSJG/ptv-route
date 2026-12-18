@@ -108,7 +108,12 @@ li.skip .st,li.skip .no{text-decoration:line-through;opacity:.45}
 .ti{margin-left:auto;align-self:center;flex:none;color:var(--mut);font-size:.85rem;font-variant-numeric:tabular-nums;padding-left:4px}
 .heradr .ti{color:inherit;opacity:.75}
 .vtr{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:52px;padding:0 18px;margin:0 0 12px;border:0;border-radius:16px;background:var(--card);box-shadow:var(--sh);color:var(--ac);font-weight:600;font-size:.98rem;cursor:pointer;text-align:left}
+.vtr .kol{display:flex;flex-direction:column;gap:1px;min-width:0}
 .vtr small{font-weight:500;color:var(--mut);font-size:.8rem}
+.dl{flex:none;font-weight:700;font-size:1rem;padding:8px 14px;border-radius:999px;font-variant-numeric:tabular-nums}
+.dl.laat{background:#fbe3df;color:#b3261a}
+.dl.vroeg,.dl.ok{background:var(--okbg);color:var(--ok)}
+@media(prefers-color-scheme:dark){.dl.laat{background:#3a1713;color:#ff8c7a}}
 .inst{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 4px 12px}
 .inst>span{font-size:.85rem;color:var(--mut);font-weight:600}
 .seg{display:flex;gap:6px}
@@ -236,7 +241,7 @@ function bouwLinks(stops,blok){
 (function(){
   if(typeof document==='undefined')return;
   var $=function(id){return document.getElementById(id)};
-  var stops=[],klaar={},cur=null,aan={},grootte=9,skip={},brk={},tijd=null,verbl=null,versch=null;
+  var stops=[],klaar={},cur=null,aan={},grootte=9,skip={},brk={},tijd=null,verbl=null,versch=null,versch0=null,delta=null;
   var KEY='ptv-routes-v1',WEEK=7*24*3600*1000;
   var CHEV='<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
   var PIJL='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 21 3l-8 18-2-8-8-2z"/></svg>';
@@ -298,7 +303,7 @@ function bouwLinks(stops,blok){
     });
   }
   function openRoute(r){
-    cur=r;stops=r.stops;klaar=r.klaar||{};aan={};grootte=r.size||9;skip=mapVan(r.skip);brk=mapVan(r.brk);tijd=r.tijd||null;verbl=r.verbl||null;versch=(typeof r.versch==='number')?r.versch:null;
+    cur=r;stops=r.stops;klaar=r.klaar||{};aan={};grootte=r.size||9;skip=mapVan(r.skip);brk=mapVan(r.brk);tijd=r.tijd||null;verbl=r.verbl||null;versch=(typeof r.versch==='number')?r.versch:null;versch0=(typeof r.versch0==='number')?r.versch0:null;delta=(typeof r.delta==='number')?r.delta:null;
     $('msg').textContent='';
     $('recent').open=false;
     render();
@@ -312,7 +317,7 @@ function bouwLinks(stops,blok){
       if(!bestaand.tijd&&s.tijd){bestaand.tijd=s.tijd;bestaand.verbl=s.verbl;}
       openRoute(bestaand);sync();return;
     }
-    klaar={};aan={};skip={};brk={};tijd=s.tijd||null;verbl=s.verbl||null;versch=null;
+    klaar={};aan={};skip={};brk={};tijd=s.tijd||null;verbl=s.verbl||null;versch=null;versch0=null;delta=null;
     cur={id:id,naam:naam,t:Date.now(),stops:s,klaar:klaar,size:grootte,skip:[],brk:[],tijd:tijd,verbl:verbl,versch:null};
     $('recent').open=false;
     render();opslaan();
@@ -346,7 +351,7 @@ function bouwLinks(stops,blok){
     if(m2)return[m2[1],m2[2]];
     return[s.replace(/,\s*Belgi\u00eb$/,''),''];
   }
-  function sync(){if(cur){cur.stops=stops;cur.skip=Object.keys(skip).map(Number);cur.brk=Object.keys(brk).map(Number);cur.tijd=tijd;cur.verbl=verbl;cur.versch=versch;cur.klaar=klaar;cur.size=grootte;opslaan();}}
+  function sync(){if(cur){cur.stops=stops;cur.skip=Object.keys(skip).map(Number);cur.brk=Object.keys(brk).map(Number);cur.tijd=tijd;cur.verbl=verbl;cur.versch=versch;cur.versch0=versch0;cur.delta=delta;cur.klaar=klaar;cur.size=grootte;opslaan();}}
   function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e}
 
   function actief(){var a=[];stops.forEach(function(s,i){if(!skip[i])a.push({s:s,i:i})});return a;}
@@ -392,16 +397,19 @@ function bouwLinks(stops,blok){
   function kalibreer(k,bl){
     var ref=vertrekRef(bl,k);if(ref===null)return;
     versch=((naarMin()-ref+720)%1440+1440)%1440-720;
+    if(versch0===null)versch0=versch;
+    else if(k>0)delta=versch-versch0;
   }
   function vertrekMenu(bl){
     var ref=vertrekRef(bl,0);if(ref===null)return;
     var sh=blad('Vertrek');
-    var inp=el('input','inp');inp.type='time';inp.value=hhmm(versch===null?ref:ref+versch);
+    var inp=el('input','inp');inp.type='time';inp.value=hhmm(versch===null?ref:ref+(versch0!==null?versch0:versch));
     inp.style.width='100%';inp.style.textAlign='center';
     sh.appendChild(inp);
     sh.appendChild(knop('Opslaan','main',function(){
       var m=/^(\d{2}):(\d{2})$/.exec(inp.value);if(!m)return;
       versch=(((parseInt(m[1],10)*60+parseInt(m[2],10))-ref+720)%1440+1440)%1440-720;
+      versch0=versch;delta=null;
       trilling();sluitMenu();sync();render();
     }));
     sh.appendChild(knop('Annuleren','gh',sluitMenu));
@@ -491,7 +499,6 @@ function bouwLinks(stops,blok){
       var st=el('span','st',d[0]);
       if(d[1]){st.appendChild(document.createTextNode(' '));st.appendChild(el('span','pl','\u00b7 '+d[1]));}
       li.appendChild(st);
-      if(!it.skip){var e=eta(it.i);if(e)li.appendChild(el('span','ti',e));}
       koppel(li,it);
       ol.appendChild(li);
     });
@@ -521,9 +528,16 @@ function bouwLinks(stops,blok){
     if(vr===null){vb.classList.add('hide');}
     else{
       vb.classList.remove('hide');
-      var l1=el('span','',versch===null?'Vertrek: tik om in te stellen':'Vertrek '+hhmm(vr+versch));
-      var l2=el('small','',versch===null?'gepland '+hhmm(vr):'tik om aan te passen');
-      vb.appendChild(l1);vb.appendChild(l2);
+      var kol=el('div','kol');
+      kol.appendChild(el('span','',versch===null?'Vertrek: tik om in te stellen':'Vertrek '+hhmm(vr+(versch0!==null?versch0:versch))));
+      var volg=eerste>=0&&versch!==null?eta(bl[eerste].items[0].i):null;
+      kol.appendChild(el('small','',versch===null?'gepland '+hhmm(vr):(volg&&eerste>0?'Blok '+(eerste+1)+' verwacht rond '+volg:'tik om aan te passen')));
+      vb.appendChild(kol);
+      if(delta!==null){
+        var d=Math.round(delta);
+        var pil=el('span','dl '+(d>0?'laat':(d<0?'vroeg':'ok')),d>0?'+'+d+' min':(d<0?'\u2212'+(-d)+' min':'op schema'));
+        vb.appendChild(pil);
+      }
       vb.onclick=function(){vertrekMenu(bl)};
     }
     // hero: het volgende blok
@@ -532,7 +546,7 @@ function bouwLinks(stops,blok){
       var b0=bl[eerste];
       h.appendChild(el('div','lbl','Volgend blok'));
       h.appendChild(el('h2','','Blok '+(eerste+1)+' van '+tot));
-      h.appendChild(el('div','sub',b0.deel.length+' stops \u00b7 adres '+(b0.start+1)+' t/m '+(b0.start+b0.deel.length)+(eta(b0.items[0].i)?' \u00b7 vanaf '+eta(b0.items[0].i):'')));
+      h.appendChild(el('div','sub',b0.deel.length+' stops \u00b7 adres '+(b0.start+1)+' t/m '+(b0.start+b0.deel.length)));
       var go=el('a','go');go.target='_blank';go.rel='noopener';go.href=b0.url;
       go.innerHTML=PIJL+'<span>Open in Maps</span>';
       go.addEventListener('click',function(){
@@ -563,7 +577,7 @@ function bouwLinks(stops,blok){
       var tx=el('div','tx');
       var t=el('b','','Blok '+(i+1));
       var sp=el('span');sp.innerHTML=CHEV;t.appendChild(sp.firstChild);
-      var sm=el('small','',b.deel.length+' stops \u00b7 '+(b.start+1)+'\u2013'+(b.start+b.deel.length)+(eta(b.items[0].i)?' \u00b7 '+eta(b.items[0].i):''));
+      var sm=el('small','',b.deel.length+' stops \u00b7 '+(b.start+1)+'\u2013'+(b.start+b.deel.length));
       tx.appendChild(t);tx.appendChild(sm);
 
       var a=el('a','open-btn',klaar[i]?'Opnieuw':'Open');a.target='_blank';a.rel='noopener';a.href=b.url;
