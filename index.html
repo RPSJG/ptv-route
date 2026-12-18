@@ -223,7 +223,8 @@ function extractStops(pages){
   res.verwacht=verwacht;
   return res;
 }
-function enc(t){return encodeURIComponent(t).replace(/[!'()*]/g,function(c){return '%'+c.charCodeAt(0).toString(16).toUpperCase()})}
+// PTV schrijft "'t" waar Google "het" kent (Hof van 't Henneken = Hof van het Henneken).
+function enc(t){t=t.replace(/(^|\s)['\u2019]t(?=\s)/gi,'$1het');return encodeURIComponent(t).replace(/[!'()*]/g,function(c){return '%'+c.charCodeAt(0).toString(16).toUpperCase()})}
 function bouwLinks(stops,blok){
   // Geen vertrekpunt in de link: Google Maps start dan vanaf je huidige locatie.
   var out=[];
