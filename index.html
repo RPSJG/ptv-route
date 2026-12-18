@@ -308,7 +308,10 @@ function bouwLinks(stops,blok){
     stops=s;
     var id=naam+'|'+s.length+'|'+s[0]+'|'+s[s.length-1];
     var bestaand=laad().filter(function(r){return r.id===id})[0];
-    if(bestaand){openRoute(bestaand);return;}
+    if(bestaand){
+      if(!bestaand.tijd&&s.tijd){bestaand.tijd=s.tijd;bestaand.verbl=s.verbl;}
+      openRoute(bestaand);sync();return;
+    }
     klaar={};aan={};skip={};brk={};tijd=s.tijd||null;verbl=s.verbl||null;versch=null;
     cur={id:id,naam:naam,t:Date.now(),stops:s,klaar:klaar,size:grootte,skip:[],brk:[],tijd:tijd,verbl:verbl,versch:null};
     $('recent').open=false;
