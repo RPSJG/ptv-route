@@ -223,13 +223,15 @@ function extractStops(pages){
   res.verwacht=verwacht;
   return res;
 }
+// Apostrofs (bv. "Hof van 't Henneken") laten Google Maps de rest van de route laten vallen: weglaten in de link.
+function enc(t){return encodeURIComponent(t.replace(/['\u2019]/g,'')).replace(/[!()*]/g,function(c){return '%'+c.charCodeAt(0).toString(16).toUpperCase()})}
 function bouwLinks(stops,blok){
   // Geen vertrekpunt in de link: Google Maps start dan vanaf je huidige locatie.
   var out=[];
   for(var i=0;i<stops.length;i+=blok){
     var deel=stops.slice(i,i+blok);
-    var u='https://www.google.com/maps/dir/?api=1&travelmode=driving&destination='+encodeURIComponent(deel[deel.length-1]);
-    if(deel.length>1)u+='&waypoints='+deel.slice(0,-1).map(encodeURIComponent).join('%7C');
+    var u='https://www.google.com/maps/dir/?api=1&travelmode=driving&destination='+enc(deel[deel.length-1]);
+    if(deel.length>1)u+='&waypoints='+deel.slice(0,-1).map(enc).join('%7C');
     out.push({deel:deel,url:u});
   }
   return out;
@@ -429,7 +431,7 @@ function bouwLinks(stops,blok){
     var d=delen(it.s);
     var sh=blad(d[0]+(d[1]?' \u00b7 '+d[1]:''));
     var a=el('a','mb main');a.target='_blank';a.rel='noopener';
-    a.href='https://www.google.com/maps/dir/?api=1&travelmode=driving&destination='+encodeURIComponent(it.s);
+    a.href='https://www.google.com/maps/dir/?api=1&travelmode=driving&destination='+enc(it.s);
     a.innerHTML=PIJL+'<span>Open in Maps</span>';
     a.addEventListener('click',function(){trilling();setTimeout(sluitMenu,200)});
     sh.appendChild(a);
