@@ -521,8 +521,11 @@ function bouwLinks(stops,blok){
     if(vr===null){vb.classList.add('hide');}
     else{
       vb.classList.remove('hide');
-      var l1=el('span','',versch===null?'Vertrek: tik om in te stellen':'Vertrek '+hhmm(vr+versch));
-      var l2=el('small','',versch===null?'gepland '+hhmm(vr):'tik om aan te passen');
+      // Enkel vertrek- en aankomstuur (aangepast met jouw eigen vertrektijd als je die instelde, anders de geplande tijden)
+      var sh0=versch===null?0:versch,laatste=-1;
+      for(var z=stops.length-1;z>=0;z--){if(!skip[z]&&tijd&&tijd[z]!=null){laatste=z;break;}}
+      var l1=el('span','','Vertrek '+hhmm(vr+sh0));
+      var l2=el('span','',laatste>=0?'Aankomst '+hhmm(tijd[laatste]+sh0):'');
       vb.appendChild(l1);vb.appendChild(l2);
       vb.onclick=function(){vertrekMenu(bl)};
     }
