@@ -223,8 +223,7 @@ function extractStops(pages){
   res.verwacht=verwacht;
   return res;
 }
-// Apostrofs (bv. "Hof van 't Henneken") laten Google Maps de rest van de route laten vallen: weglaten in de link.
-function enc(t){return encodeURIComponent(t.replace(/['\u2019]/g,'')).replace(/[!()*]/g,function(c){return '%'+c.charCodeAt(0).toString(16).toUpperCase()})}
+function enc(t){return encodeURIComponent(t).replace(/[!'()*]/g,function(c){return '%'+c.charCodeAt(0).toString(16).toUpperCase()})}
 function bouwLinks(stops,blok){
   // Geen vertrekpunt in de link: Google Maps start dan vanaf je huidige locatie.
   var out=[];
@@ -435,6 +434,7 @@ function bouwLinks(stops,blok){
     a.innerHTML=PIJL+'<span>Open in Maps</span>';
     a.addEventListener('click',function(){trilling();setTimeout(sluitMenu,200)});
     sh.appendChild(a);
+    sh.appendChild(knop('Adres aanpassen','',function(){trilling();pasAan(it);}));
     sh.appendChild(knop('Adres hierna toevoegen','',function(){trilling();voegToeMenu(it);}));
     if(!it.skip){
       var eerste=actief()[0];
@@ -451,6 +451,20 @@ function bouwLinks(stops,blok){
       wijzig(function(E){var e=E.filter(function(x){return x.i===it.i})[0];e.skip=!e.skip;e.done=false;});
     }));
     sh.appendChild(knop('Annuleren','gh',sluitMenu));
+  }
+  function pasAan(it){
+    var sh=blad('Adres aanpassen');
+    var a=el('input','inp');a.type='text';a.value=it.s.replace(/,\s*Belgi\u00eb$/,'');
+    a.setAttribute('autocomplete','off');a.setAttribute('autocapitalize','words');
+    sh.appendChild(a);
+    sh.appendChild(knop('Opslaan','main',function(){
+      var t=a.value.replace(/\s+/g,' ').trim().replace(/,\s*Belgi[e\u00eb]$/i,'');
+      if(!t){a.focus();return;}
+      trilling();sluitMenu();
+      wijzig(function(E){var e=E.filter(function(x){return x.i===it.i})[0];e.s=t+', Belgi\u00eb';});
+    }));
+    sh.appendChild(knop('Annuleren','gh',sluitMenu));
+    setTimeout(function(){a.focus();a.setSelectionRange(a.value.length,a.value.length)},50);
   }
   function voegToeMenu(na){
     var n=actief().length,def=n+1,titel='Adres toevoegen';
