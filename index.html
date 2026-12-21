@@ -644,6 +644,8 @@ function bouwLinks(stops,blok){
     clearTimeout(wisT);wisT=setTimeout(function(){b.textContent='Alles wissen';delete b.dataset.zeker},4000);
   });
   lijst();
+  // Bij het starten meteen de laatste route openen (ook nodig voor de NFC-tag).
+  if(!/[?&]gedeeld=1/.test(location.search)){var laatste=laad()[0];if(laatste)openRoute(laatste);}
 
   // PDF ontvangen via 'Delen' (Android) of 'Openen met' (computer)
   if(/[?&]gedeeld=1/.test(location.search)&&window.caches){
